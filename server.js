@@ -1,6 +1,11 @@
 const express = require('express');
 const path = require('path');
+require('dotenv').config();
 const deepseekChat = require('./api/deepseek-chat');
+const authLogin = require('./api/auth/login');
+const authSession = require('./api/auth/session');
+const authLogout = require('./api/auth/logout');
+const { isAuthenticated } = require('./api/_lib/session');
 
 const app = express();
 const DEFAULT_PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
@@ -26,7 +31,19 @@ app.get('/api/medium-feed', async (_req, res) => {
   }
 });
 
-app.post('/api/deepseek-chat', express.json({ limit: '64kb' }), deepseekChat);
+const requireDashboardSession = (req, res, next) => {
+  if (!isAuthenticated(req)) {
+    res.status(401).json({ error: 'Sign in to use the task assistant.' });
+    return;
+  }
+  next();
+};
+
+app.get('/api/deepseek-chat', requireDashboardSession, deepseekChat);
+app.post('/api/deepseek-chat', requireDashboardSession, express.json({ limit: '128kb' }), deepseekChat);
+app.post('/api/auth/login', express.json({ limit: '8kb' }), authLogin);
+app.get('/api/auth/session', authSession);
+app.post('/api/auth/logout', authLogout);
 
 app.get('/dashboard', (_req, res) => {
   res.sendFile(path.join(__dirname, 'dashboard.html'));

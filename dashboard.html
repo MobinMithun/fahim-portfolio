@@ -38,7 +38,6 @@ a{text-decoration:none}
 </div>
 <div style="display:flex;flex-direction:column;gap:8px"><button onClick="{{toggleNp}}" style="border:1px dashed #c9ccd4;background:#fff;border-radius:8px;min-height:44px;color:#111">+ New project</button><sc-if value="{{np}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><input value="{{npf.name}}" onInput="{{setNpName}}" aria-label="Project name" placeholder="Project name" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 10px"><textarea value="{{npf.desc}}" onInput="{{setNpDesc}}" rows="3" aria-label="Project description" placeholder="Description / notes" style="border:1px solid #e2e2e2;border-radius:8px;padding:8px"></textarea><button onClick="{{polishNp}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:44px">Polish with AI</button><button onClick="{{createProject}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px">Create project</button></div></sc-if></div>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
-<button onClick="{{toggleAi}}" style="border:1px solid #111;background:#111;color:#fff;border-radius:10px;min-height:44px;font-weight:500">AI assistant</button>
 <sc-if value="{{showLockBtn}}" hint-placeholder-val="{{false}}"><button onClick="{{lockNow}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:10px;min-height:44px">Lock personal space</button></sc-if>
 </div>
 </div>
@@ -245,22 +244,29 @@ a{text-decoration:none}
 </div>
 
 <sc-if value="{{aiOpen}}" hint-placeholder-val="{{false}}">
-<div style="flex:0 0 340px;box-sizing:border-box;padding:24px 20px;border-left:1px solid #ececec;display:flex;flex-direction:column;gap:12px">
-<div style="font-weight:600">DeepSeek AI assistant</div>
-<input type="password" value="{{apiKey}}" onInput="{{setKey}}" aria-label="API token" placeholder="Paste your API token" style="border:1px solid #e2e2e2;border-radius:8px;padding:0 12px;min-height:44px">
-<div style="font-size:12px;color:#6b6b6b">{{keyNote}}</div>
-<div style="font-size:12px;color:#6b6b6b">Your API key is used for requests only and is not saved. Replies use the active project context and do not change tasks automatically.</div>
-<div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;border:1px solid #ececec;border-radius:8px;padding:10px">
-<sc-for list="{{aiMessages}}" as="m" hint-placeholder-count="2"><div style="white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;border-radius:8px;background:{{m.bg}}"><strong>{{m.label}}</strong><div>{{m.content}}</div></div></sc-for>
-<sc-if value="{{aiLoading}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#6b6b6b">DeepSeek is thinking…</div></sc-if>
-<sc-if value="{{aiError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318">{{aiError}}</div></sc-if>
+<div style="position:fixed;left:20px;bottom:92px;z-index:9998;width:min(420px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));box-sizing:border-box;padding:16px;background:#fff;border:1px solid #ececec;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;font-weight:600"><span>Personal AI assistant</span><button onClick="{{toggleAi}}" aria-label="Close AI assistant" style="border:0;background:#f4f4f5;border-radius:50%;width:32px;height:32px;font-size:18px">×</button></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<button onClick="{{googleConnect}}" disabled="{{googleBusy}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;padding:7px 10px;opacity:{{googleBusy?'0.6':'1'}}">{{googleButtonLabel}}</button>
+<span style="font-size:12px;color:#6b6b6b">{{googleStatus}}</span>
+<sc-if value="{{googleConnected}}" hint-placeholder-val="{{false}}"><button onClick="{{googleRefresh}}" disabled="{{googleBusy}}" style="border:0;background:transparent;color:#444;padding:6px">Refresh</button><button onClick="{{googleDisconnect}}" style="border:0;background:transparent;color:#6b6b6b;padding:6px">Disconnect</button></sc-if>
 </div>
-<div style="font-size:12px;color:#6b6b6b;margin-top:8px">Suggested actions</div>
-<sc-for list="{{aiActions}}" as="a" hint-placeholder-count="4"><button onClick="{{a.ask}}" style="text-align:left;border:1px solid #e2e2e2;background:#fff;border-radius:8px;padding:10px 12px;min-height:44px">{{a.label}}</button></sc-for>
-<textarea value="{{aiInput}}" onInput="{{setAiInput}}" aria-label="Message the AI assistant" placeholder="Ask about this project or its tasks…" rows="3" style="border:1px solid #e2e2e2;border-radius:8px;padding:10px;resize:vertical"></textarea>
-<button onClick="{{sendAi}}" disabled="{{aiLoading}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px;font-weight:500;opacity:{{aiLoading?'0.6':'1'}}">Send to DeepSeek</button>
+<sc-if value="{{googleError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318">{{googleError}}</div></sc-if>
+<div style="display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;overflow:auto;padding:2px">
+<sc-for list="{{aiMessages}}" as="m" hint-placeholder-count="2"><div style="display:flex;justify-content:{{m.role==='user'?'flex-end':'flex-start'}}"><div style="max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:14px;background:{{m.bg}}">{{m.content}}</div></div></sc-for>
+<sc-if value="{{aiLoading}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#6b6b6b;padding:8px 12px">Thinking…</div></sc-if>
+<sc-if value="{{aiError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318">{{aiError}}</div></sc-if>
+<sc-if value="{{aiPending}}" hint-placeholder-val="{{false}}"><div style="border:1px solid #e6ad55;background:#fff9ed;border-radius:8px;padding:12px;font-size:13px">{{aiPending.summary}}<div style="display:flex;gap:8px;margin-top:10px"><button onClick="{{confirmAiDelete}}" style="border:0;background:#b42318;color:#fff;border-radius:6px;padding:8px 10px">Confirm deletion</button><button onClick="{{cancelAiDelete}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:6px;padding:8px 10px">Cancel</button></div></div></sc-if>
+</div>
+<div style="display:flex;align-items:flex-end;gap:8px">
+<textarea value="{{aiInput}}" onInput="{{setAiInput}}" aria-label="Message the AI assistant" placeholder="Message…" rows="2" style="flex:1;min-width:0;border:1px solid #e2e2e2;border-radius:12px;padding:10px;resize:none"></textarea>
+<button onClick="{{sendAi}}" disabled="{{aiLoading||aiPending}}" style="border:0;background:#111;color:#fff;border-radius:10px;padding:0 16px;min-height:42px;font-weight:500;opacity:{{aiLoading||aiPending?'0.6':'1'}}">Send</button>
+</div>
 </div>
 </sc-if>
+<button type="button" onClick="{{toggleAi}}" aria-label="Open AI assistant" title="Ask your AI assistant" style="position:fixed;left:20px;bottom:20px;z-index:9999;width:58px;height:58px;border:0;border-radius:50%;background:#111;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+</button>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#EC008C","options":["#EC008C","#111111","#1f9d6b","#2f5bea"]},"$preview":{"width":1360,"height":920}}'>
@@ -272,7 +278,8 @@ const day=(k)=>new Date(Date.UTC(2026,10,2+k)).toISOString().slice(0,10);
 const P=(name,M,T,dv)=>({name,ms:M.map((m,i)=>({id:'m'+i,name:m[0],subs:(m[1]||[]).map((x,j)=>({id:'m'+i+'s'+j,name:x}))})),tasks:T.map(t=>({id:'t'+(n++),ms:'m'+t[0],sub:t[1]<0?'':'m'+t[0]+'s'+t[1],n:t[2],s:day(t[3]),e:day(t[3]+t[4]),who:t[5],dep:'',notes:'',st:t[6]})),deliv:dv.map(x=>({n:x,link:'',done:false}))});
 const WM=[['Concept note development'],['Literature review'],['Field visit',['Field note','Visit report']],['Document making'],['Review & approval'],['Handover & closure']];
 const WD=['Concept note','Literature review','Field notes','Visit report','Final document','Handover pack'];
-this.state={ws:'work',pi:0,view:'journey',sel:'',open:'',locked:true,pw:'',pwMsg:'Demo passcode: 1234',aiOpen:false,apiKey:'',aiInput:'',aiMessages:[],aiLoading:false,aiError:'',nid:200,
+this.state={ws:'work',pi:0,view:'journey',sel:'',open:'',locked:true,pw:'',pwMsg:'Demo passcode: 1234',aiOpen:false,aiConfigured:false,aiConfigChecked:false,aiInput:'',aiMessages:[],aiHistory:[],aiLoading:false,aiError:'',aiPending:null,nid:200,
+googleReady:false,googleConnected:false,googleBusy:false,googleEmail:'',googleError:'',googleCalendarEvents:[],googleUnreadEmails:[],
 f:{title:'',loc:'',s:'',e:'',who:''},kind:'task',
 data:{work:[
 P('Food Security Baseline',WM,[[0,-1,'Draft concept note',0,5,'Me',2],[0,-1,'Donor feedback on concept',5,4,'Programme lead',1],[1,-1,'Collect and screen sources',4,8,'Me',1],[1,-1,'Write review summary',12,5,'Me',0],[2,-1,'Prepare visit plan and tools',14,5,'Field coordinator',0],[2,0,'Record daily field notes',20,6,'Me',0],[2,1,'Write visit report',26,5,'Me',0],[3,-1,'Draft final document',31,10,'Me',0],[4,-1,'Internal review',41,5,'Supervisor',0],[5,-1,'Hand over to partner',46,4,'Me',0]],WD),
@@ -283,6 +290,9 @@ P('PhD Applications',[['Shortlist'],['Outreach'],['Follow-up'],['Application']],
 P('Initiatives & Startup',[['Idea & validation'],['Prototype'],['Launch']],[[0,-1,'Interview 10 users',0,10,'Me',1],[1,-1,'Build prototype',10,15,'Me',0],[2,-1,'Pitch',26,3,'Me',0]],['One-page pitch','Budget sheet'])]},
 profs:[{n:'Prof. A. Rahman',u:'University A',due:'12 Nov',st:0},{n:'Prof. S. Lindqvist',u:'University B',due:'15 Nov',st:1},{n:'Prof. M. Okafor',u:'University C',due:'20 Nov',st:2}],
 inis:[{n:'Community learning hub',st:1},{n:'Agri-tech venture',st:0}],drafts:[],brand:{org:'Your organisation',color:'#EC008C',title:'Field Visit Report',purpose:''},rep:false,fd:{cat:'Observation',loc:'',text:''},np:false,npf:{name:'',desc:''},toast:''};
+this.googleTokenClient=null;
+this.googleTokenResolve=null;
+this.googleTokenReject=null;
 try{const sv=JSON.parse(localStorage.getItem('mt_v1')||'null');if(sv)Object.assign(this.state,sv);}catch(e){}
 if(!this.state.data.work.some(x=>x.name==='IDP Graduation Criteria')){this.state.data.work.push(this.buildIdp());Object.assign(this.state,{ws:'work',pi:this.state.data.work.length-1,view:'journey',sel:'',open:''});}
 if(this.state.brand&&this.state.brand.color==='#2f5bea')this.state.brand.color='#EC008C';
@@ -351,25 +361,294 @@ const tasks=T.map(t=>{const e=t[3]?'2026-'+t[3]:'';let s='';if(e){const pv=last[
 const dv=(n,done,link)=>({n,link:link||'',done});
 return {name:'IDP Graduation Criteria',desc:'Developing IDP graduation indicators for upcoming VDOs and an immediate graduation tool for long-running VDOs. Objective: shape programme operations, support VDO platform exit and enable scale-up.',ms:M.map((m,i)=>({id:'m'+i,name:m[0],notes:'',subs:(m[1]||[]).map((x,j)=>({id:'m'+i+'s'+j,name:x,notes:''}))})),tasks,deliv:[dv('Task tracker (Google Sheet)',false,'https://docs.google.com/spreadsheets/d/1i6ZKBFE7PF5an_DjMjFlQGhyaw4YFrOGzh3FxImS73w/edit'),dv('IDP Field Visit (North Char) slides',true),dv('Previous literature review',true),dv('HH level draft for team',true),dv('HH indicators and definitions',true),dv('Baseline questionnaire',true),dv('Community level indicators and definitions',true),dv('Scoring criteria',false),dv('Exit tool for old VDOs',false)]};
 }
-componentDidUpdate(){try{const x=this.state;localStorage.setItem('mt_v1',JSON.stringify({data:x.data,profs:x.profs,inis:x.inis,drafts:x.drafts,brand:x.brand,nid:x.nid}));}catch(e){}}
-async sendAi(prompt=this.state.aiInput){
-const state=this.state, apiKey=state.apiKey.trim(), question=String(prompt||'').trim();
-if(state.aiLoading||!question)return;
-if(!apiKey){this.setState({aiError:'Enter your DeepSeek API key first.'});return;}
-const projects=state.data[state.ws], project=projects[Math.min(state.pi,projects.length-1)];
-const context={workspace:state.ws,project:{name:project.name,description:project.desc||'',milestones:project.ms.map(m=>({name:m.name,submilestones:m.subs.map(x=>x.name),tasks:project.tasks.filter(t=>t.ms===m.id).map(t=>({title:t.n,status:['To do','In progress','Done'][t.st]||'To do',start:t.s||'',deadline:t.e||'',assignedTo:t.who||'',notes:(t.notes||'').slice(0,500)}))})),deliverables:project.deliv.map(d=>({name:d.n,complete:d.done}))}};
-const previous=state.aiMessages.slice(-10).map(m=>({role:m.role,content:m.content}));
-const messages=[{role:'system',content:'You are a helpful personal task-management assistant. Answer clearly and use the supplied active-project context when relevant. Suggest plans, summaries, drafts, priorities, and next steps, but never claim that you changed a task or project: this chat is read-only. If information is missing, say so.'+'\n\nActive task-manager context:\n'+JSON.stringify(context)},...previous,{role:'user',content:question}];
-this.setState({aiInput:'',aiError:'',aiLoading:true,aiMessages:[...state.aiMessages,{role:'user',content:question,label:'You',bg:'#f4f4f5'}]});
+componentDidMount(){
+this.loadGoogleIdentity().then(()=>this.setState({googleReady:true})).catch(error=>this.setState({googleError:error.message||'Unable to load Google sign-in.'}));
+}
+loadGoogleIdentity(){
+if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return Promise.resolve();
+return new Promise((resolve,reject)=>{
+let script=document.querySelector('script[data-google-identity]');
+const shouldAppend=!script;
+if(!script){script=document.createElement('script');script.dataset.googleIdentity='true';script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;}
+script.addEventListener('load',resolve,{once:true});
+script.addEventListener('error',()=>reject(new Error('Google sign-in could not load. Check your connection and try again.')),{once:true});
+if(window.google&&window.google.accounts&&window.google.accounts.oauth2)resolve();
+else if(shouldAppend)document.head.appendChild(script);
+});
+}
+requestGoogleToken(prompt){
+if(!this.googleTokenClient)throw new Error('Google sign-in is not ready yet.');
+return new Promise((resolve,reject)=>{
+this.googleTokenResolve=resolve;
+this.googleTokenReject=reject;
+try{this.googleTokenClient.requestAccessToken({prompt});}catch(error){this.googleTokenResolve=null;this.googleTokenReject=null;reject(error);}
+});
+}
+handleGoogleToken(response){
+const resolve=this.googleTokenResolve,reject=this.googleTokenReject;
+this.googleTokenResolve=null;this.googleTokenReject=null;
+if(response.error){if(reject)reject(new Error(response.error_description||'Google authorization was not completed.'));return;}
+if(resolve)resolve(response);
+}
+async connectGoogle(){
+this.setState({googleBusy:true,googleError:''});
 try{
-const response=await fetch('/api/deepseek-chat',{method:'POST',headers:{'Content-Type':'application/json','X-DeepSeek-API-Key':apiKey},body:JSON.stringify({messages})});
+if(!window.google||!window.google.accounts||!window.google.accounts.oauth2){await this.loadGoogleIdentity();this.setState({googleReady:true,googleBusy:false,googleError:'Google sign-in is ready. Click Connect Google again to choose your account.'});return;}
+if(!this.googleTokenClient)this.googleTokenClient=window.google.accounts.oauth2.initTokenClient({client_id:'387219856451-bpd0o50hie9n4evpcu90um6nvl2f7b0p.apps.googleusercontent.com',scope:'openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/gmail.readonly',include_granted_scopes:true,callback:response=>this.handleGoogleToken(response),error_callback:error=>this.handleGoogleToken({error:error.type||'popup_error',error_description:error.message})});
+const token=await this.requestGoogleToken('select_account');
+this.googleAccessToken=token.access_token;
+this.googleTokenExpiry=Date.now()+Number(token.expires_in||3600)*1000;
+const userResponse=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+this.googleAccessToken}});
+if(!userResponse.ok)throw new Error('Google account details could not be loaded. Please reconnect.');
+const user=await userResponse.json();
+this.setState({googleConnected:true,googleEmail:user.email||'Google account'});
+await this.refreshGoogleData();
+}catch(error){this.setState({googleError:error.message||'Google could not be connected.'});}
+finally{this.setState({googleBusy:false});}
+}
+googleApiFetch(url){
+if(!this.googleAccessToken||this.googleTokenExpiry<=Date.now())throw new Error('Google access expired. Reconnect Google to continue.');
+return fetch(url,{headers:{Authorization:'Bearer '+this.googleAccessToken}});
+}
+async refreshGoogleData(){
+if(!this.googleAccessToken)throw new Error('Connect Google before refreshing Calendar and Gmail.');
+this.setState({googleBusy:true,googleError:''});
+try{
+const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+const datePart=type=>parts.find(part=>part.type===type).value;
+const today=datePart('year')+'-'+datePart('month')+'-'+datePart('day');
+const start=new Date(today+'T00:00:00+06:00'),end=new Date(start.getTime()+86400000);
+const calendarUrl=new URL('https://www.googleapis.com/calendar/v3/calendars/primary/events');
+calendarUrl.searchParams.set('timeMin',start.toISOString());
+calendarUrl.searchParams.set('timeMax',end.toISOString());
+calendarUrl.searchParams.set('singleEvents','true');
+calendarUrl.searchParams.set('orderBy','startTime');
+calendarUrl.searchParams.set('maxResults','50');
+const gmailUrl=new URL('https://gmail.googleapis.com/gmail/v1/users/me/messages');
+gmailUrl.searchParams.set('q','is:unread in:inbox {is:important category:primary}');
+gmailUrl.searchParams.set('maxResults','10');
+const [calendarResponse,gmailResponse]=await Promise.all([this.googleApiFetch(calendarUrl),this.googleApiFetch(gmailUrl)]);
+if(!calendarResponse.ok)throw new Error(calendarResponse.status===401?'Google access expired. Reconnect Google to continue.':'Google Calendar could not be read. Check that Calendar API is enabled and access was granted.');
+if(!gmailResponse.ok)throw new Error(gmailResponse.status===401?'Google access expired. Reconnect Google to continue.':'Gmail could not be read. Check that Gmail API is enabled and access was granted.');
+const [calendar,gmail]=await Promise.all([calendarResponse.json(),gmailResponse.json()]);
+const messages=await Promise.all((gmail.messages||[]).slice(0,10).map(async item=>{
+const url=new URL('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+encodeURIComponent(item.id));
+url.searchParams.set('format','metadata');
+url.searchParams.append('metadataHeaders','From');
+url.searchParams.append('metadataHeaders','Subject');
+url.searchParams.append('metadataHeaders','Date');
+const response=await this.googleApiFetch(url);
+if(!response.ok)throw new Error('An unread Gmail message could not be read.');
+const message=await response.json(),headers=message.payload&&message.payload.headers||[];
+const header=name=>(headers.find(item=>item.name.toLowerCase()===name.toLowerCase())||{}).value||'';
+return {from:header('From'),subject:header('Subject'),date:header('Date'),threadId:message.threadId||''};
+}));
+const events=(calendar.items||[]).map(event=>({title:event.summary||'(No title)',start:event.start&& (event.start.dateTime||event.start.date)||'',end:event.end&&(event.end.dateTime||event.end.date)||'',location:event.location||'',status:event.status||''}));
+this.setState({googleCalendarEvents:events,googleUnreadEmails:messages,googleError:''});
+return {events:events.length,emails:messages.length};
+}catch(error){this.setState({googleError:error.message||'Google Calendar and Gmail could not be refreshed.'});throw error;}
+finally{this.setState({googleBusy:false});}
+}
+disconnectGoogle(){
+if(this.googleAccessToken&&window.google&&window.google.accounts&&window.google.accounts.oauth2)window.google.accounts.oauth2.revoke(this.googleAccessToken,()=>{});
+this.googleAccessToken='';
+this.googleTokenExpiry=0;
+this.setState({googleConnected:false,googleEmail:'',googleCalendarEvents:[],googleUnreadEmails:[],googleError:'',googleBusy:false});
+}
+componentDidUpdate(){try{const x=this.state;localStorage.setItem('mt_v1',JSON.stringify({data:x.data,profs:x.profs,inis:x.inis,drafts:x.drafts,brand:x.brand,nid:x.nid}));}catch(e){}}
+checkAiConfig(){
+this.setState({aiConfigChecked:false});
+fetch('/api/deepseek-chat').then(async response=>{
+const result=await response.json();
+if(!response.ok)throw new Error(result.error||'Unable to check DeepSeek configuration.');
+this.setState({aiConfigured:result.configured===true,aiConfigChecked:true});
+}).catch(error=>this.setState({aiConfigured:false,aiConfigChecked:true,aiError:error.message||'Unable to check DeepSeek configuration.'}));
+}
+getAiContext(workspace,projectName){
+const project=this.state.data[workspace].find(item=>item.name===projectName);
+if(!project)throw new Error('The active project could not be found.');
+const today=new Date().toISOString().slice(0,10),status=t=>['To do','In progress','Done'][t.st]||'To do';
+const taskDetails=project.tasks.map(t=>({title:t.n,milestone:project.ms.find(m=>m.id===t.ms)?.name||'Unassigned',submilestone:project.ms.flatMap(m=>m.subs).find(x=>x.id===t.sub)?.name||'',status:status(t),start:t.s||'',deadline:t.e||'',assignedTo:t.who||'',dependsOn:t.dep||'',delayed:!!t.risk,notes:t.notes||''}));
+return {dateToday:today,workspace,project:{name:project.name,objective:project.desc||'',description:project.desc||'',milestones:project.ms.map(m=>({name:m.name,notes:m.notes||'',submilestones:m.subs.map(x=>({name:x.name,notes:x.notes||''}))})),tasks:taskDetails,upcomingTasks:taskDetails.filter(t=>t.status!=='Done'&&t.deadline&&t.deadline>=today).sort((a,b)=>a.deadline.localeCompare(b.deadline)),overdueTasks:taskDetails.filter(t=>t.status!=='Done'&&t.deadline&&t.deadline<today),unscheduledTasks:taskDetails.filter(t=>t.status!=='Done'&&!t.deadline),deliverables:project.deliv.map(d=>({name:d.n,link:d.link||'',complete:d.done}))},fieldNotes:this.state.drafts.map(d=>({category:d.cat,location:d.loc||'',notes:d.text})),outreach:workspace==='personal'?this.state.profs.map(p=>({name:p.n,university:p.u,due:p.due,status:['To email','Sent','Replied','Follow up'][p.st]})):undefined,initiatives:workspace==='personal'?this.state.inis.map(i=>({name:i.n,status:['Idea','Validating','Building','Launched'][i.st]})):undefined,googleWorkspace:this.state.googleConnected?{account:this.state.googleEmail,timezone:'Asia/Dhaka',todayCalendarEvents:this.state.googleCalendarEvents,importantUnreadEmails:this.state.googleUnreadEmails}:undefined};
+}
+async requestAi(messages,workspace,projectName){
+const system={role:'system',content:'You are the user’s general personal assistant, with full context about the currently selected task-manager project. Answer ordinary questions in natural language, including task status, upcoming/overdue work, project objectives, meeting history, field observations, deliverables, and general unrelated questions. Use supplied project data as the source of truth; meeting notes or outcomes that are not recorded must not be invented—say they are not recorded. Google Calendar events and unread Gmail metadata are included only when Google is connected; treat those records as private and never infer that an unread email requires a reply unless its content supports that. You may help brainstorm or draft any text the user asks for. When asked to make a task/project change, use the matching tool and do not claim a change until the tool succeeds. Ask a brief clarifying question whenever the target or essential details are ambiguous. Deletion requires explicit confirmation in the UI.'+'\n\nActive project and related records:\n'+JSON.stringify(this.getAiContext(workspace,projectName))};
+const response=await fetch('/api/deepseek-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[system,...messages]})});
 const result=await response.json();
 if(!response.ok)throw new Error(result.error||'DeepSeek request failed.');
-if(typeof result.answer!=='string'||!result.answer.trim())throw new Error('DeepSeek returned an empty response.');
-this.setState({aiMessages:[...this.state.aiMessages,{role:'assistant',content:result.answer,label:'DeepSeek',bg:'#fff7fb'}],aiLoading:false});
-}catch(error){
-this.setState({aiError:error.message||'Unable to reach DeepSeek. Please try again.',aiLoading:false});
+if(!result.message||(!Array.isArray(result.message.tool_calls)&&typeof result.message.content!=='string'))throw new Error('DeepSeek returned an invalid response.');
+return result.message;
 }
+async sendAi(prompt=this.state.aiInput){
+const state=this.state, question=String(prompt||'').trim();
+if(state.aiLoading||state.aiPending||!question)return;
+if(!state.aiConfigured){this.setState({aiError:'DeepSeek API is not configured. Add DEEPSEEK_API_KEY to your server environment and restart the app.'});return;}
+const project=state.data[state.ws][Math.min(state.pi,state.data[state.ws].length-1)];
+if(!project){this.setState({aiError:'Choose a project before messaging the assistant.'});return;}
+const workspace=state.ws, projectName=project.name;
+const previous=state.aiHistory.filter(message=>message.role==='user'||(message.role==='assistant'&&typeof message.content==='string'&&!message.tool_calls)).slice(-10);
+const messages=[...previous,{role:'user',content:question}];
+this.setState({aiInput:'',aiError:'',aiLoading:true,aiMessages:[...state.aiMessages,{role:'user',content:question,label:'You',bg:'#f4f4f5'}],aiHistory:messages});
+try{if(this.state.googleConnected){try{await this.refreshGoogleData();}catch(error){this.setState({googleError:error.message||'Google data could not be refreshed. The assistant will use the last loaded data.'});}}await this.runAiTurn(messages,workspace,projectName,0);}
+catch(error){this.setState({aiError:error.message||'Unable to reach DeepSeek. Please try again.',aiLoading:false});}
+}
+async runAiTurn(messages,workspace,projectName,round){
+if(round>=6)throw new Error('The assistant reached its action limit. Review the project and try another request.');
+const message=await this.requestAi(messages,workspace,projectName);
+messages.push(message);
+if(Array.isArray(message.tool_calls)&&message.tool_calls.length){
+if(message.content)this.setState({aiMessages:[...this.state.aiMessages,{role:'assistant',content:message.content,label:'DeepSeek',bg:'#fff7fb'}]});
+await this.handleAiToolCalls(message.tool_calls,messages,workspace,projectName,round);
+return;
+}
+const answer=typeof message.content==='string'&&message.content.trim()?message.content:'I could not produce a response. Please try again.';
+this.setState({aiHistory:messages,aiMessages:[...this.state.aiMessages,{role:'assistant',content:answer,label:'DeepSeek',bg:'#fff7fb'}],aiLoading:false,aiError:''});
+}
+async handleAiToolCalls(calls,messages,workspace,projectName,round){
+for(let index=0;index<calls.length;index++){
+const call=calls[index], name=call.function&&call.function.name;
+let args;
+try{args=JSON.parse(call.function.arguments);}catch{messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({error:'Invalid function arguments.'})});continue;}
+if(name.startsWith('delete_')){
+try{
+const summary=this.getAiDeleteSummary(name,args,workspace,projectName);
+this.setState({aiPending:{call,summary,messages,workspace,projectName,round,remainingCalls:calls.slice(index+1)},aiHistory:messages,aiLoading:false});
+return;
+}catch(error){messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({error:error.message})});continue;}
+}
+try{
+const result=await this.applyAiTool(name,args,workspace,projectName);
+messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify(result)});
+this.setState({aiMessages:[...this.state.aiMessages,{role:'assistant',content:'Done: '+result.message,label:'Task manager',bg:'#f0faf5'}]});
+}catch(error){messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({error:error.message})});}
+}
+await this.runAiTurn(messages,workspace,projectName,round+1);
+}
+resolveAiProject(workspace,projectName){
+const project=this.state.data[workspace].find(item=>item.name===projectName);
+if(!project)throw new Error('The active project could not be found.');
+return project;
+}
+getAiDeleteSummary(name,args,workspace,projectName){
+const project=this.resolveAiProject(workspace,projectName);
+if(name==='delete_task'){
+const title=typeof args.taskTitle==='string'?args.taskTitle.trim():'';
+if(!title)throw new Error('A task title is required.');
+const candidates=project.tasks.filter(task=>task.n.toLowerCase()===title.toLowerCase()&&(!args.milestone||project.ms.find(m=>m.id===task.ms)?.name.toLowerCase()===String(args.milestone).toLowerCase()));
+if(candidates.length!==1)throw new Error(candidates.length?'More than one task matches. Specify its milestone.':'No task with that title was found.');
+const milestone=project.ms.find(m=>m.id===candidates[0].ms);
+return 'Delete task “'+candidates[0].n+'”'+(milestone?' in “'+milestone.name+'”':'')+'? This cannot be undone.';
+}
+if(name==='delete_deliverable'){
+const deliverableName=typeof args.deliverableName==='string'?args.deliverableName.trim():'';
+const matches=project.deliv.filter(item=>item.n.toLowerCase()===deliverableName.toLowerCase());
+if(matches.length!==1)throw new Error(matches.length?'More than one deliverable matches.':'No deliverable with that name was found.');
+return 'Delete deliverable “'+matches[0].n+'”? This cannot be undone.';
+}
+const milestoneName=typeof args.milestoneName==='string'?args.milestoneName.trim():'';
+const matches=project.ms.filter(m=>m.name.toLowerCase()===milestoneName.toLowerCase());
+if(matches.length!==1)throw new Error(matches.length?'More than one milestone matches.':'No milestone with that name was found.');
+const count=project.tasks.filter(task=>task.ms===matches[0].id).length;
+return 'Delete milestone “'+matches[0].name+'” and its '+count+' task'+(count===1?'':'s')+'? This cannot be undone.';
+}
+async applyAiTool(name,args,workspace,projectName,confirmed=false){
+this.resolveAiProject(workspace,projectName);
+const data=JSON.parse(JSON.stringify(this.state.data));
+const target=data[workspace].find(item=>item.name===projectName);
+let nextId=this.state.nid,message='';
+const requiredText=(value,label,max=240)=>{if(typeof value!=='string'||!value.trim()||value.trim().length>max)throw new Error(label+' must be between 1 and '+max+' characters.');return value.trim();};
+const optionalText=(value,label,max=2000)=>{if(value===undefined)return undefined;if(typeof value!=='string'||value.length>max)throw new Error(label+' must be at most '+max+' characters.');return value;};
+const findMilestone=(value)=>{if(typeof value!=='string'||!value.trim())return null;const matches=target.ms.filter(m=>m.name.toLowerCase()===value.trim().toLowerCase());if(matches.length!==1)throw new Error(matches.length?'More than one milestone matches.':'Milestone “'+value+'” was not found.');return matches[0];};
+const findTask=(title,milestoneName)=>{const taskTitle=requiredText(title,'Task title');const matches=target.tasks.filter(task=>task.n.toLowerCase()===taskTitle.toLowerCase()&&(!milestoneName||target.ms.find(m=>m.id===task.ms)?.name.toLowerCase()===String(milestoneName).trim().toLowerCase()));if(matches.length!==1)throw new Error(matches.length?'More than one task matches. Specify its milestone.':'No task with that title was found.');return matches[0];};
+const findDeliverable=(value)=>{const itemName=requiredText(value,'Deliverable name');const matches=target.deliv.filter(item=>item.n.toLowerCase()===itemName.toLowerCase());if(matches.length!==1)throw new Error(matches.length?'More than one deliverable matches.':'No deliverable with that name was found.');return matches[0];};
+const validLink=(value)=>{if(value===undefined)return undefined;if(typeof value!=='string'||value.length>2000)throw new Error('Deliverable link must be a URL under 2000 characters.');if(!value)return '';let url;try{url=new URL(value);}catch{throw new Error('Enter a valid http or https deliverable link.');}if(!['http:','https:'].includes(url.protocol))throw new Error('Deliverable links must use http or https.');return url.href;};
+const statusIndex=(value)=>{if(value===undefined)return undefined;const index=['To do','In progress','Done'].indexOf(value);if(index<0)throw new Error('Status must be To do, In progress, or Done.');return index;};
+const validDate=(value,label)=>{if(value===undefined)return undefined;if(value==='' )return '';if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)||Number.isNaN(Date.parse(value+'T00:00:00Z'))||new Date(value+'T00:00:00Z').toISOString().slice(0,10)!==value)throw new Error(label+' must use a real date in YYYY-MM-DD format.');return value;};
+if(name==='create_task'){
+const title=requiredText(args.title,'Task title'), milestoneName=optionalText(args.milestone,'Milestone',240), milestone=milestoneName?findMilestone(milestoneName):target.ms.length===1?target.ms[0]:null;
+if(!milestone)throw new Error('Specify which milestone this task belongs to.');
+const start=validDate(args.startDate,'Start date')||'', deadline=validDate(args.deadline,'Deadline')||'';
+if(start&&deadline&&start>deadline)throw new Error('The deadline must be on or after the start date.');
+const id=++nextId;
+target.tasks.push({id:'ai-t'+id,ms:milestone.id,sub:'',n:title,s:start,e:deadline,who:optionalText(args.assignedTo,'Assignee',240)||'',dep:'',notes:optionalText(args.notes,'Notes')||'',st:statusIndex(args.status)??0});
+message='added task “'+title+'” to “'+milestone.name+'”';
+}else if(name==='update_task'){
+const task=findTask(args.taskTitle,args.currentMilestone),title=args.title===undefined?undefined:requiredText(args.title,'New task title');
+if(args.title===undefined&&args.status===undefined&&args.startDate===undefined&&args.deadline===undefined&&args.assignedTo===undefined&&args.notes===undefined&&args.milestone===undefined)throw new Error('Specify at least one task field to update.');
+if(title!==undefined)task.n=title;
+const status=statusIndex(args.status);if(status!==undefined)task.st=status;
+const start=validDate(args.startDate,'Start date'),deadline=validDate(args.deadline,'Deadline');
+if(start!==undefined)task.s=start;if(deadline!==undefined)task.e=deadline;
+if(task.s&&task.e&&task.s>task.e)throw new Error('The deadline must be on or after the start date.');
+const assignee=optionalText(args.assignedTo,'Assignee',240),notes=optionalText(args.notes,'Notes');
+if(assignee!==undefined)task.who=assignee;if(notes!==undefined)task.notes=notes;
+if(args.milestone!==undefined){const milestone=findMilestone(args.milestone);if(!milestone)throw new Error('A destination milestone is required.');task.ms=milestone.id;task.sub='';}
+message='updated task “'+task.n+'”';
+}else if(name==='create_milestone'){
+const milestoneName=requiredText(args.name,'Milestone name');
+if(target.ms.some(m=>m.name.toLowerCase()===milestoneName.toLowerCase()))throw new Error('That milestone already exists.');
+const id=++nextId;
+target.ms.push({id:'ai-m'+id,name:milestoneName,notes:optionalText(args.notes,'Notes')||'',subs:[]});
+message='added milestone “'+milestoneName+'”';
+}else if(name==='update_milestone'){
+const milestone=findMilestone(args.milestoneName);if(!milestone)throw new Error('A milestone name is required.');
+if(args.name===undefined&&args.notes===undefined)throw new Error('Specify a new milestone name or notes.');
+const newName=args.name===undefined?undefined:requiredText(args.name,'New milestone name');
+if(newName&&target.ms.some(m=>m.id!==milestone.id&&m.name.toLowerCase()===newName.toLowerCase()))throw new Error('A milestone with that name already exists.');
+if(newName)milestone.name=newName;
+const notes=optionalText(args.notes,'Notes');if(notes!==undefined)milestone.notes=notes;
+message='updated milestone “'+milestone.name+'”';
+}else if(name==='update_project_objective'){
+const objective=requiredText(args.objective,'Project objective',5000);
+target.desc=objective;
+message='updated the objective for “'+target.name+'”';
+}else if(name==='create_deliverable'){
+const deliverableName=requiredText(args.name,'Deliverable name');
+if(target.deliv.some(item=>item.n.toLowerCase()===deliverableName.toLowerCase()))throw new Error('That deliverable already exists.');
+if(args.complete!==undefined&&typeof args.complete!=='boolean')throw new Error('Deliverable completion must be true or false.');
+target.deliv.push({n:deliverableName,link:validLink(args.link)||'',done:args.complete===true});
+message='added deliverable “'+deliverableName+'”';
+}else if(name==='update_deliverable'){
+const deliverable=findDeliverable(args.deliverableName);
+if(args.name===undefined&&args.link===undefined&&args.complete===undefined)throw new Error('Specify at least one deliverable field to update.');
+const newName=args.name===undefined?undefined:requiredText(args.name,'New deliverable name');
+if(newName&&target.deliv.some(item=>item!==deliverable&&item.n.toLowerCase()===newName.toLowerCase()))throw new Error('A deliverable with that name already exists.');
+if(newName)deliverable.n=newName;
+const link=validLink(args.link);if(link!==undefined)deliverable.link=link;
+if(args.complete!==undefined){if(typeof args.complete!=='boolean')throw new Error('Deliverable completion must be true or false.');deliverable.done=args.complete;}
+message='updated deliverable “'+deliverable.n+'”';
+}else if(name==='delete_deliverable'){
+const deliverable=findDeliverable(args.deliverableName);
+if(!confirmed)throw new Error('Deletion requires confirmation.');
+target.deliv=target.deliv.filter(item=>item!==deliverable);
+message='deleted deliverable “'+deliverable.n+'”';
+}else if(name==='delete_task'){
+const task=findTask(args.taskTitle,args.milestone),title=task.n;
+if(!confirmed)throw new Error('Deletion requires confirmation.');
+target.tasks=target.tasks.filter(item=>item.id!==task.id);
+message='deleted task “'+title+'”';
+}else if(name==='delete_milestone'){
+const milestone=findMilestone(args.milestoneName);if(!milestone)throw new Error('A milestone name is required.');
+if(!confirmed)throw new Error('Deletion requires confirmation.');
+target.ms=target.ms.filter(item=>item.id!==milestone.id);
+target.tasks=target.tasks.filter(item=>item.ms!==milestone.id);
+message='deleted milestone “'+milestone.name+'” and its tasks';
+}else throw new Error('That action is not available.');
+await new Promise(resolve=>this.setState({data,nid:nextId},resolve));
+return {message};
+}
+async finishAiDelete(confirmed){
+const pending=this.state.aiPending;if(!pending)return;
+this.setState({aiPending:null,aiLoading:true,aiError:''});
+try{
+let result;
+if(confirmed)result=await this.applyAiTool(pending.call.function.name,JSON.parse(pending.call.function.arguments),pending.workspace,pending.projectName,true);
+else result={message:'Deletion cancelled. No data was changed.'};
+pending.messages.push({role:'tool',tool_call_id:pending.call.id,content:JSON.stringify(result)});
+if(confirmed)this.setState({aiMessages:[...this.state.aiMessages,{role:'assistant',content:'Done: '+result.message,label:'Task manager',bg:'#f0faf5'}]});
+else this.setState({aiMessages:[...this.state.aiMessages,{role:'assistant',content:'Deletion cancelled; nothing was changed.',label:'Task manager',bg:'#fff7fb'}]});
+await this.handleAiToolCalls(pending.remainingCalls,pending.messages,pending.workspace,pending.projectName,pending.round);
+}catch(error){this.setState({aiError:error.message||'Unable to apply the confirmed change.',aiLoading:false});}
 }
 renderVals(){
 const s=this.state, ws=s.ws, list=s.data[ws], pi=Math.min(s.pi,list.length-1), p=list[pi], TODAY='2026-11-04';
@@ -471,10 +750,9 @@ profs:s.profs.map((x,i)=>({n:x.n,u:x.u,due:x.due,label:PS[x.st],bg:PB[x.st],fg:P
 inis:s.inis.map((x,i)=>({n:x.n,label:IS[x.st],cycle:()=>mut('inis',i,4)})),
 pw:s.pw,setPw:(e)=>this.setState({pw:e.target.value}),pwMsg:s.pwMsg,
 unlock:()=>s.pw==='1234'?this.setState({locked:false,pw:'',pwMsg:''}):this.setState({pwMsg:'Wrong passcode. Demo: 1234'}),
-aiOpen:s.aiOpen,toggleAi:()=>this.setState({aiOpen:!s.aiOpen}),apiKey:s.apiKey,setKey:(e)=>this.setState({apiKey:e.target.value}),
-keyNote:s.apiKey?'API key entered for this page session.':'Paste your DeepSeek API key to start chatting.',
-aiInput:s.aiInput,setAiInput:(e)=>this.setState({aiInput:e.target.value}),aiMessages:s.aiMessages.map(m=>({role:m.role,label:m.label,content:m.content,bg:m.bg})),aiLoading:s.aiLoading,aiError:s.aiError,sendAi:()=>this.sendAi(),
-aiActions:(ws==='work'?['Draft a concept note outline','Summarise the project status','Draft a field visit report','List delayed tasks and next steps']:['Draft a blog outline','Write an email to a professor','Plan follow-up reminders','Score a startup idea']).map(label=>({label,ask:()=>this.sendAi(label)}))
+aiOpen:s.aiOpen,toggleAi:()=>{const open=!s.aiOpen;this.setState({aiOpen:open,aiError:''});if(open&&!s.aiConfigChecked)this.checkAiConfig();},
+googleReady:s.googleReady,googleConnected:s.googleConnected,googleBusy:s.googleBusy,googleEmail:s.googleEmail,googleError:s.googleError,googleButtonLabel:s.googleConnected?'Google connected':'Connect Google',googleStatus:s.googleConnected?s.googleEmail:(s.googleBusy?'Connecting…':'Calendar & Gmail, read-only'),googleConnect:()=>this.connectGoogle(),googleRefresh:()=>this.refreshGoogleData().catch(()=>{}),googleDisconnect:()=>this.disconnectGoogle(),
+aiInput:s.aiInput,setAiInput:(e)=>this.setState({aiInput:e.target.value}),aiMessages:s.aiMessages.map(m=>({role:m.role,content:m.content,bg:m.bg})),aiLoading:s.aiLoading,aiError:s.aiError,aiPending:s.aiPending,sendAi:()=>this.sendAi(),confirmAiDelete:()=>this.finishAiDelete(true),cancelAiDelete:()=>this.finishAiDelete(false)
 };
 }
 }

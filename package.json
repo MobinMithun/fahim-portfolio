@@ -9,6 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "dotenv": "^18.0.9",
     "express": "^4.19.2"
   },
   "devDependencies": {
