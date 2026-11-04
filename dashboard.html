@@ -252,12 +252,14 @@ a{text-decoration:none}
 <sc-if value="{{googleConnected}}" hint-placeholder-val="{{false}}"><button onClick="{{googleRefresh}}" disabled="{{googleBusy}}" style="border:0;background:transparent;color:#444;padding:6px">Refresh</button><button onClick="{{googleDisconnect}}" style="border:0;background:transparent;color:#6b6b6b;padding:6px">Disconnect</button></sc-if>
 </div>
 <sc-if value="{{googleError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318">{{googleError}}</div></sc-if>
+<div style="font-size:12px;color:#6b6b6b">{{chatStatus}}</div>
 <div style="display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;overflow:auto;padding:2px">
-<sc-for list="{{aiMessages}}" as="m" hint-placeholder-count="2"><div style="display:flex;justify-content:{{m.role==='user'?'flex-end':'flex-start'}}"><div style="max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:14px;background:{{m.bg}}">{{m.content}}</div></div></sc-for>
+<sc-for list="{{aiMessages}}" as="m" hint-placeholder-count="2"><div style="display:flex;justify-content:{{m.role==='user'?'flex-end':'flex-start'}}"><div style="max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:14px;background:{{m.bg}}">{{m.content}}<sc-if value="{{m.canSendChat}}" hint-placeholder-val="{{false}}"><div style="margin-top:8px"><button onClick="{{m.prepareChat}}" disabled="{{chatSending}}" style="border:1px solid #d6d6d6;background:#fff;border-radius:8px;padding:6px 9px;font-size:12px">Send to Google Chat</button></div></sc-if></div></div></sc-for>
 <sc-if value="{{aiLoading}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#6b6b6b;padding:8px 12px">Thinking…</div></sc-if>
 <sc-if value="{{aiError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318">{{aiError}}</div></sc-if>
 <sc-if value="{{aiPending}}" hint-placeholder-val="{{false}}"><div style="border:1px solid #e6ad55;background:#fff9ed;border-radius:8px;padding:12px;font-size:13px">{{aiPending.summary}}<div style="display:flex;gap:8px;margin-top:10px"><button onClick="{{confirmAiDelete}}" style="border:0;background:#b42318;color:#fff;border-radius:6px;padding:8px 10px">Confirm deletion</button><button onClick="{{cancelAiDelete}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:6px;padding:8px 10px">Cancel</button></div></div></sc-if>
 </div>
+<sc-if value="{{chatPending}}" hint-placeholder-val="{{false}}"><div style="border:1px solid #e2e2e2;background:#fafafa;border-radius:10px;padding:10px"><div style="font-size:12px;font-weight:600;margin-bottom:6px">Send this message to Google Chat?</div><div style="max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#555">{{chatPreview}}</div><sc-if value="{{chatError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318;margin-top:6px">{{chatError}}</div></sc-if><div style="display:flex;gap:8px;margin-top:8px"><button onClick="{{sendGoogleChat}}" disabled="{{chatSending}}" style="border:0;background:#111;color:#fff;border-radius:7px;padding:8px 10px;opacity:{{chatSending?'0.6':'1'}}">Send update</button><button onClick="{{cancelGoogleChat}}" disabled="{{chatSending}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:7px;padding:8px 10px">Cancel</button></div></div></sc-if>
 <div style="display:flex;align-items:flex-end;gap:8px">
 <textarea value="{{aiInput}}" onInput="{{setAiInput}}" aria-label="Message the AI assistant" placeholder="Message…" rows="2" style="flex:1;min-width:0;border:1px solid #e2e2e2;border-radius:12px;padding:10px;resize:none"></textarea>
 <button onClick="{{sendAi}}" disabled="{{aiLoading||aiPending}}" style="border:0;background:#111;color:#fff;border-radius:10px;padding:0 16px;min-height:42px;font-weight:500;opacity:{{aiLoading||aiPending?'0.6':'1'}}">Send</button>
@@ -280,6 +282,7 @@ const WM=[['Concept note development'],['Literature review'],['Field visit',['Fi
 const WD=['Concept note','Literature review','Field notes','Visit report','Final document','Handover pack'];
 this.state={ws:'work',pi:0,view:'journey',sel:'',open:'',locked:true,pw:'',pwMsg:'Demo passcode: 1234',aiOpen:false,aiConfigured:false,aiConfigChecked:false,aiInput:'',aiMessages:[],aiHistory:[],aiLoading:false,aiError:'',aiPending:null,nid:200,
 googleReady:false,googleConnected:false,googleBusy:false,googleEmail:'',googleError:'',googleCalendarEvents:[],googleUnreadEmails:[],
+chatConfigChecked:false,chatConfigured:false,chatPending:'',chatSending:false,chatError:'',
 f:{title:'',loc:'',s:'',e:'',who:''},kind:'task',
 data:{work:[
 P('Food Security Baseline',WM,[[0,-1,'Draft concept note',0,5,'Me',2],[0,-1,'Donor feedback on concept',5,4,'Programme lead',1],[1,-1,'Collect and screen sources',4,8,'Me',1],[1,-1,'Write review summary',12,5,'Me',0],[2,-1,'Prepare visit plan and tools',14,5,'Field coordinator',0],[2,0,'Record daily field notes',20,6,'Me',0],[2,1,'Write visit report',26,5,'Me',0],[3,-1,'Draft final document',31,10,'Me',0],[4,-1,'Internal review',41,5,'Supervisor',0],[5,-1,'Hand over to partner',46,4,'Me',0]],WD),
@@ -441,7 +444,7 @@ const response=await this.googleApiFetch(url);
 if(!response.ok)throw new Error('An unread Gmail message could not be read.');
 const message=await response.json(),headers=message.payload&&message.payload.headers||[];
 const header=name=>(headers.find(item=>item.name.toLowerCase()===name.toLowerCase())||{}).value||'';
-return {from:header('From'),subject:header('Subject'),date:header('Date'),threadId:message.threadId||''};
+return {from:header('From'),subject:header('Subject'),date:header('Date')};
 }));
 const events=(calendar.items||[]).map(event=>({title:event.summary||'(No title)',start:event.start&& (event.start.dateTime||event.start.date)||'',end:event.end&&(event.end.dateTime||event.end.date)||'',location:event.location||'',status:event.status||''}));
 this.setState({googleCalendarEvents:events,googleUnreadEmails:messages,googleError:''});
@@ -463,6 +466,31 @@ const result=await response.json();
 if(!response.ok)throw new Error(result.error||'Unable to check DeepSeek configuration.');
 this.setState({aiConfigured:result.configured===true,aiConfigChecked:true});
 }).catch(error=>this.setState({aiConfigured:false,aiConfigChecked:true,aiError:error.message||'Unable to check DeepSeek configuration.'}));
+}
+checkGoogleChatConfig(){
+fetch('/api/google-chat/send').then(async response=>{
+const result=await response.json();
+if(!response.ok)throw new Error(result.error||'Unable to check Google Chat configuration.');
+this.setState({chatConfigured:result.configured===true,chatConfigChecked:true,chatError:''});
+}).catch(error=>this.setState({chatConfigured:false,chatConfigChecked:true,chatError:error.message||'Unable to check Google Chat configuration.'}));
+}
+prepareGoogleChatSend(message){
+if(!this.state.chatConfigured||typeof message!=='string'||!message.trim())return;
+this.setState({chatPending:message.trim(),chatError:''});
+}
+cancelGoogleChatSend(){
+if(!this.state.chatSending)this.setState({chatPending:'',chatError:''});
+}
+async sendGoogleChat(){
+const message=this.state.chatPending;
+if(!this.state.chatConfigured||this.state.chatSending||!message)return;
+this.setState({chatSending:true,chatError:''});
+try{
+const response=await fetch('/api/google-chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+const result=await response.json();
+if(!response.ok||result.sent!==true)throw new Error(result.error||'Google Chat did not confirm the message.');
+this.setState({chatPending:'',chatSending:false,chatError:'',aiMessages:[...this.state.aiMessages,{role:'system',content:'Sent to Google Chat.',label:'Google Chat',bg:'#f0faf5'}]});
+}catch(error){this.setState({chatSending:false,chatError:error.message||'Unable to send the Google Chat message.'});}
 }
 getAiContext(workspace,projectName){
 const project=this.state.data[workspace].find(item=>item.name===projectName);
@@ -750,9 +778,10 @@ profs:s.profs.map((x,i)=>({n:x.n,u:x.u,due:x.due,label:PS[x.st],bg:PB[x.st],fg:P
 inis:s.inis.map((x,i)=>({n:x.n,label:IS[x.st],cycle:()=>mut('inis',i,4)})),
 pw:s.pw,setPw:(e)=>this.setState({pw:e.target.value}),pwMsg:s.pwMsg,
 unlock:()=>s.pw==='1234'?this.setState({locked:false,pw:'',pwMsg:''}):this.setState({pwMsg:'Wrong passcode. Demo: 1234'}),
-aiOpen:s.aiOpen,toggleAi:()=>{const open=!s.aiOpen;this.setState({aiOpen:open,aiError:''});if(open&&!s.aiConfigChecked)this.checkAiConfig();},
+aiOpen:s.aiOpen,toggleAi:()=>{const open=!s.aiOpen;this.setState({aiOpen:open,aiError:''});if(open&&!s.aiConfigChecked)this.checkAiConfig();if(open&&!s.chatConfigChecked)this.checkGoogleChatConfig();},
 googleReady:s.googleReady,googleConnected:s.googleConnected,googleBusy:s.googleBusy,googleEmail:s.googleEmail,googleError:s.googleError,googleButtonLabel:s.googleConnected?'Google connected':'Connect Google',googleStatus:s.googleConnected?s.googleEmail:(s.googleBusy?'Connecting…':'Calendar & Gmail, read-only'),googleConnect:()=>this.connectGoogle(),googleRefresh:()=>this.refreshGoogleData().catch(()=>{}),googleDisconnect:()=>this.disconnectGoogle(),
-aiInput:s.aiInput,setAiInput:(e)=>this.setState({aiInput:e.target.value}),aiMessages:s.aiMessages.map(m=>({role:m.role,content:m.content,bg:m.bg})),aiLoading:s.aiLoading,aiError:s.aiError,aiPending:s.aiPending,sendAi:()=>this.sendAi(),confirmAiDelete:()=>this.finishAiDelete(true),cancelAiDelete:()=>this.finishAiDelete(false)
+chatStatus:s.chatConfigChecked?(s.chatConfigured?'Google Chat ready · approval required before sending':'Google Chat webhook not configured'):'Checking Google Chat…',chatSending:s.chatSending,chatPending:s.chatPending,chatPreview:s.chatPending,chatError:s.chatError,sendGoogleChat:()=>this.sendGoogleChat(),cancelGoogleChat:()=>this.cancelGoogleChatSend(),
+aiInput:s.aiInput,setAiInput:(e)=>this.setState({aiInput:e.target.value}),aiMessages:s.aiMessages.map(m=>({role:m.role,content:m.content,bg:m.bg,canSendChat:m.role==='assistant'&&s.chatConfigured,prepareChat:()=>this.prepareGoogleChatSend(m.content)})),aiLoading:s.aiLoading,aiError:s.aiError,aiPending:s.aiPending,sendAi:()=>this.sendAi(),confirmAiDelete:()=>this.finishAiDelete(true),cancelAiDelete:()=>this.finishAiDelete(false)
 };
 }
 }

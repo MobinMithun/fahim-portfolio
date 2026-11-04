@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 require('dotenv').config();
 const deepseekChat = require('./api/deepseek-chat');
+const googleChatSend = require('./api/google-chat-send');
 const authLogin = require('./api/auth/login');
 const authSession = require('./api/auth/session');
 const authLogout = require('./api/auth/logout');
@@ -41,6 +42,8 @@ const requireDashboardSession = (req, res, next) => {
 
 app.get('/api/deepseek-chat', requireDashboardSession, deepseekChat);
 app.post('/api/deepseek-chat', requireDashboardSession, express.json({ limit: '128kb' }), deepseekChat);
+app.get('/api/google-chat/send', requireDashboardSession, googleChatSend);
+app.post('/api/google-chat/send', requireDashboardSession, express.json({ limit: '40kb' }), googleChatSend);
 app.post('/api/auth/login', express.json({ limit: '8kb' }), authLogin);
 app.get('/api/auth/session', authSession);
 app.post('/api/auth/logout', authLogout);
