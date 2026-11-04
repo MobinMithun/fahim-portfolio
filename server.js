@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const deepseekChat = require('./api/deepseek-chat');
 
 const app = express();
 const DEFAULT_PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
@@ -25,14 +26,17 @@ app.get('/api/medium-feed', async (_req, res) => {
   }
 });
 
+app.post('/api/deepseek-chat', express.json({ limit: '64kb' }), deepseekChat);
+
 app.get('/dashboard', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'dashboard', 'index.html'));
+  res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
 app.get('/dashboard/:path*', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'dashboard', 'index.html'));
+  res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(path.join(__dirname)));
 
 function startServer(port) {

@@ -1,2104 +1,483 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>🚀 Smart Project Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-        :root {
-            --bg-primary: #f0f4f8;
-            --bg-secondary: #ffffff;
-            --bg-input: #f8fafc;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #94a3b8;
-            --border-color: #e2e8f0;
-            --shadow: 0 4px 24px rgba(0,0,0,0.06);
-            --shadow-hover: 0 8px 32px rgba(0,0,0,0.10);
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --danger: #ef4444;
-            --success: #22c55e;
-            --warning: #eab308;
-            --radius: 20px;
-            --transition: 0.25s ease;
-        }
-        [data-theme="dark"] {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-input: #334155;
-            --text-primary: #f1f5f9;
-            --text-secondary: #cbd5e1;
-            --text-muted: #64748b;
-            --border-color: #334155;
-        }
-        body {
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            padding: 20px;
-            transition: background var(--transition), color var(--transition);
-        }
-        .automation-banner {
-            max-width: 1400px;
-            margin: 0 auto 20px auto;
-            background: linear-gradient(135deg, #2563eb, #7c3aed);
-            border-radius: var(--radius);
-            padding: 20px 28px;
-            color: white;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            box-shadow: 0 8px 30px rgba(37,99,235,0.25);
-        }
-        .automation-banner .banner-left { display: flex; align-items: center; gap: 16px; }
-        .automation-banner .banner-left i { font-size: 2rem; }
-        .automation-banner .banner-left h2 { font-size: 1.2rem; font-weight: 600; }
-        .automation-banner .banner-left p { font-size: 0.9rem; opacity: 0.9; }
-        .automation-banner .banner-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .banner-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255,255,255,0.15);
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-size: 0.85rem;
-        }
-        .banner-status .status-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #22c55e;
-            animation: pulse-dot 2s infinite;
-        }
-        .banner-status .status-dot.inactive { background: #94a3b8; animation: none; }
-        @keyframes pulse-dot {
-            0%,100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.8); }
-        }
-        .banner-btn {
-            background: rgba(255,255,255,0.2);
-            border: 1px solid rgba(255,255,255,0.3);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 40px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .banner-btn:hover { background: rgba(255,255,255,0.3); }
-        .banner-btn.primary {
-            background: white;
-            color: #2563eb;
-            border-color: white;
-        }
-        .banner-btn.primary:hover { background: #f0f4ff; transform: scale(1.02); }
-        .app-container {
-            width: 100%;
-            max-width: 1400px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
-            gap: 24px;
-            align-items: start;
-        }
-        @media (max-width: 860px) { .app-container { grid-template-columns: 1fr; } }
-        .sidebar {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 24px 20px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            transition: background var(--transition), border var(--transition);
-            position: sticky;
-            top: 20px;
-        }
-        .main-content { min-width: 0; }
-        .sidebar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .sidebar-header h2 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-        .sidebar-header h2 i { color: var(--accent); }
-        .theme-toggle {
-            background: none;
-            border: 1px solid var(--border-color);
-            border-radius: 40px;
-            padding: 8px 14px;
-            cursor: pointer;
-            color: var(--text-secondary);
-            font-size: 1rem;
-            transition: var(--transition);
-        }
-        .theme-toggle:hover { background: var(--bg-input); }
-        .project-form {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-        .project-form input {
-            flex: 1;
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 40px;
-            background: var(--bg-input);
-            color: var(--text-primary);
-            outline: none;
-            font-size: 0.9rem;
-            transition: var(--transition);
-        }
-        .project-form input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
-        }
-        .project-form button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 40px;
-            padding: 0 18px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: var(--transition);
-        }
-        .project-form button:hover { background: var(--accent-hover); }
-        .project-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            max-height: 280px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-        .project-list::-webkit-scrollbar { width: 4px; }
-        .project-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
-        .project-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 10px;
-            border-radius: 14px;
-            cursor: pointer;
-            transition: var(--transition);
-            border: 1px solid transparent;
-            color: var(--text-secondary);
-        }
-        .project-item:hover { background: var(--bg-input); }
-        .project-item.active {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
-        }
-        .project-item .project-name {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 500;
-            font-size: 0.82rem;
-            flex: 1;
-        }
-        .project-item .project-count {
-            font-size: 0.68rem;
-            background: rgba(255,255,255,0.2);
-            padding: 2px 10px;
-            border-radius: 30px;
-            font-weight: 600;
-        }
-        .project-item.active .project-count { background: rgba(255,255,255,0.25); }
-        .project-delete-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 30px;
-            font-size: 0.8rem;
-            transition: var(--transition);
-        }
-        .project-delete-btn:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
-        .project-item { flex-wrap: wrap; }
-        .project-progress { flex: 1 0 calc(100% - 35px); margin-top: 7px; height: 4px; background: var(--border-color); border-radius: 10px; overflow: hidden; }
-        .project-progress-bar { height: 100%; background: var(--success); border-radius: inherit; transition: width 0.25s ease; }
-        .project-progress-label { font-size: 0.65rem; color: var(--text-muted); margin-left: 4px; }
-        .project-color-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--project-color); }
-        .weekly-todo { border-top: 1px solid var(--border-color); margin-top: 14px; padding-top: 12px; max-height: 240px; overflow-y: auto; }
-        .weekly-modal-content { max-width: 760px; }
-        .weekly-todo h3 { font-size: 0.85rem; margin-bottom: 8px; }
-        .weekly-todo-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-        .home-actions { display: grid; gap: 6px; margin-top: 12px; }
-        .home-actions .weekly-send-btn { width: 100%; border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; text-align: left; background: var(--bg-input); font-size: 0.78rem; }
-        .worklist-actions { display: grid; gap: 6px; }
-        .worklist-actions .weekly-send-btn { text-align: left; }
-        .weekly-send-btn { border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 0.72rem; padding: 3px; }
-        .weekly-send-btn:hover { color: var(--accent-hover); }
-        .week-group { margin-bottom: 10px; }
-        .week-label { color: var(--text-muted); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
-        .weekly-task { display: grid; grid-template-columns: 14px 8px 1fr auto; gap: 5px; align-items: start; margin-top: 6px; font-size: 0.72rem; line-height: 1.25; }
-        .weekly-check, .weekly-subtask-check { width: 12px; height: 12px; accent-color: var(--accent); margin-top: 1px; }
-        .weekly-task .task-project { color: var(--text-muted); display: block; font-size: 0.64rem; }
-        .weekly-task .task-priority { padding: 2px 5px; font-size: 0.58rem; }
-        .weekly-task.is-complete > span { text-decoration: line-through; color: var(--text-muted); }
-        .weekly-subtasks { grid-column: 3 / 5; margin-top: 3px; color: var(--text-muted); }
-        .weekly-subtask { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
-        .weekly-subtask.done { text-decoration: line-through; }
-        .project-webhook-status {
-            font-size: 0.6rem;
-            opacity: 0.6;
-            display: block;
-            margin-top: 2px;
-        }
-        .project-webhook-status.configured { color: var(--success); }
-        .project-webhook-status.not-configured { color: var(--text-muted); }
-        .main-content {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 24px 26px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            transition: background var(--transition), border var(--transition);
-        }
-        .main-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-        .main-header h2 { font-size: 1.35rem; font-weight: 700; }
-        .main-header h2 small { font-weight: 400; font-size: 0.9rem; color: var(--text-muted); margin-left: 10px; }
-        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-        .header-actions button {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            padding: 8px 16px;
-            border-radius: 40px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .header-actions button:hover { background: var(--border-color); color: var(--text-primary); }
-        .header-actions .btn-webhook { background: var(--accent); color: white; border-color: var(--accent); }
-        .header-actions .btn-webhook:hover { background: var(--accent-hover); }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-        .add-task-form.is-hidden { display: none; }
-        .add-task-toggle { margin-bottom: 12px; }
-        button.add-task-toggle { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: white; border: 0; border-radius: 30px; padding: 8px 15px; cursor: pointer; font-size: 0.78rem; }
-        button.add-task-toggle:hover { background: var(--accent-hover); }
-        .stat-card {
-            background: var(--bg-input);
-            padding: 14px 18px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-        }
-        .stat-card .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
-        .stat-card .stat-value { font-size: 1.8rem; font-weight: 700; margin-top: 2px; }
-        .search-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        .search-bar input, .search-bar select {
-            padding: 10px 16px;
-            border: 1px solid var(--border-color);
-            border-radius: 40px;
-            background: var(--bg-input);
-            color: var(--text-primary);
-            outline: none;
-            font-size: 0.9rem;
-            transition: var(--transition);
-        }
-        .search-bar input:focus, .search-bar select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
-        .search-bar input { flex: 1; min-width: 160px; }
-        .add-task-form {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: var(--bg-input);
-            padding: 16px 18px;
-            border-radius: 40px;
-            margin-bottom: 24px;
-            border: 1px solid var(--border-color);
-        }
-        .add-task-form input, .add-task-form select, .add-task-form textarea {
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 30px;
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            outline: none;
-            font-size: 0.9rem;
-            transition: var(--transition);
-        }
-        .add-task-form input:focus, .add-task-form select:focus, .add-task-form textarea:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(59,130,246,0.10);
-        }
-        .add-task-form input[type="text"] { flex: 2; min-width: 160px; }
-        .add-task-form input[type="date"] { flex: 0 0 150px; }
-        .add-task-form select { flex: 0 0 130px; }
-        .add-task-form textarea { flex: 1 1 100%; min-height: 50px; resize: vertical; border-radius: 16px; }
-        .add-task-form button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 10px 28px;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .add-task-form button:hover { background: var(--accent-hover); transform: scale(1.02); }
-        .task-list-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-        .task-list-header h3 { font-size: 1.1rem; font-weight: 600; }
-        .task-list-header .task-count-badge {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            background: var(--bg-input);
-            padding: 2px 14px;
-            border-radius: 30px;
-        }
-        .task-list { display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
-        .task-item {
-            background: var(--bg-input);
-            border-radius: 20px;
-            padding: 16px 20px;
-            border: 1px solid var(--border-color);
-            transition: var(--transition);
-            cursor: grab;
-        }
-        .task-item:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); }
-        .task-item:active { cursor: grabbing; }
-        .task-item.dragging { opacity: 0.4; border-style: dashed; }
-        .task-item.drag-over { border-color: var(--accent); border-width: 2px; background: rgba(59,130,246,0.04); }
-        .gantt-panel { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); }
-        .gantt-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .gantt-header h3 { margin: 0; }
-        .gantt-scroll { overflow-x: auto; }
-        .gantt { min-width: 620px; }
-        .gantt-row { display: grid; grid-template-columns: 180px 1fr; align-items: center; min-height: 34px; border-bottom: 1px solid var(--border-color); }
-        .gantt-label { padding: 6px 10px 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; }
-        .gantt-track { position: relative; height: 24px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(14.285% - 1px), var(--border-color) 14.285%); }
-        .gantt-bar { position: absolute; top: 5px; height: 14px; min-width: 8px; border-radius: 8px; background: var(--accent); }
-        .gantt-bar.completed { background: var(--success); }
-        .gantt-dates { display: grid; grid-template-columns: 180px 1fr; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 3px; }
-        .gantt-date-track { display: flex; justify-content: space-between; }
-        .calendar-panel { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); }
-        .calendar-modal-panel { margin: 0; padding: 0; border: 0; }
-        .calendar-overlay { align-items: flex-start; overflow-y: auto; padding: 30px; }
-        .calendar-modal-content { max-width: 1180px; }
-        .calendar-close { float: right; }
-        .year-calendar { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 10px; }
-        .calendar-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; font-size: 0.72rem; color: var(--text-secondary); }
-        .calendar-legend-item { display: inline-flex; align-items: center; gap: 5px; }
-        .month-card { border: 1px solid var(--border-color); border-radius: 14px; padding: 10px; background: var(--bg-input); }
-        .month-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 7px; }
-        .month-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-        .calendar-weekday { color: var(--text-muted); font-size: 0.6rem; text-align: center; }
-        .calendar-day { min-height: 25px; position: relative; padding: 3px; border-radius: 5px; font-size: 0.65rem; color: var(--text-secondary); }
-        .calendar-day.has-task { background: color-mix(in srgb, var(--calendar-color) 18%, transparent); color: var(--text-primary); font-weight: 700; }
-        .calendar-day.today { outline: 1px solid var(--accent); }
-        .calendar-dots { display: flex; gap: 2px; position: absolute; bottom: 2px; left: 3px; }
-        .calendar-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--calendar-color); }
-        @media (max-width: 900px) { .year-calendar { grid-template-columns: repeat(3, minmax(170px, 1fr)); } }
-        @media (max-width: 620px) { .year-calendar { grid-template-columns: repeat(2, minmax(145px, 1fr)); } }
-        .task-item.completed .task-title-text { text-decoration: line-through; color: var(--text-muted); }
-        .task-item .tag-work { border-left: 3px solid var(--accent); }
-        .task-item .tag-personal { border-left: 3px solid #8b5cf6; }
-        .task-item .tag-urgent { border-left: 3px solid var(--danger); }
-        .task-item .tag-idea { border-left: 3px solid var(--warning); }
-        .task-item .tag-other { border-left: 3px solid var(--text-muted); }
-        .task-row { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
-        .task-check { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; margin-top: 3px; flex-shrink: 0; }
-        .task-content { flex: 1; min-width: 160px; }
-        .task-title-text { font-weight: 500; font-size: 1rem; display: block; }
-        .task-notes { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; display: block; word-break: break-word; }
-        .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
-        .task-tag {
-            padding: 2px 14px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-        .task-tag.tag-work { background: #dbeafe; color: #1d4ed8; }
-        .task-tag.tag-personal { background: #ede9fe; color: #7c3aed; }
-        .task-tag.tag-urgent { background: #fee2e2; color: #b91c1c; }
-        .task-tag.tag-idea { background: #fef3c7; color: #92400e; }
-        .task-tag.tag-other { background: var(--border-color); color: var(--text-muted); }
-        [data-theme="dark"] .task-tag.tag-work { background: #1e3a5f; color: #60a5fa; }
-        [data-theme="dark"] .task-tag.tag-personal { background: #2e1a47; color: #a78bfa; }
-        [data-theme="dark"] .task-tag.tag-urgent { background: #4a1a1a; color: #f87171; }
-        [data-theme="dark"] .task-tag.tag-idea { background: #3d2e00; color: #fbbf24; }
-        .task-priority {
-            padding: 2px 14px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-        .priority-high { background: #fee2e2; color: #b91c1c; }
-        .priority-medium { background: #fef9c3; color: #854d0e; }
-        .priority-low { background: #dcfce7; color: #166534; }
-        [data-theme="dark"] .priority-high { background: #7f1d1d; color: #fca5a5; }
-        [data-theme="dark"] .priority-medium { background: #713f12; color: #fde047; }
-        [data-theme="dark"] .priority-low { background: #14532d; color: #86efac; }
-        .task-due { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
-        .task-due.overdue { color: var(--danger); font-weight: 600; }
-        .task-actions { display: flex; gap: 4px; align-items: center; margin-left: auto; }
-        .task-actions button {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 30px;
-            transition: var(--transition);
-            font-size: 0.9rem;
-        }
-        .task-actions button:hover { background: var(--border-color); color: var(--text-primary); }
-        .task-actions .delete-btn:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
-        .task-actions .send-btn:hover { color: var(--accent); background: rgba(59,130,246,0.1); }
-        .subtask-section { margin-top: 10px; margin-left: 34px; border-top: 1px dashed var(--border-color); padding-top: 10px; }
-        .subtask-input-group { display: flex; gap: 6px; }
-        .subtask-input-group input {
-            flex: 1;
-            padding: 6px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 30px;
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            font-size: 0.8rem;
-            outline: none;
-        }
-        .subtask-input-group button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 30px;
-            padding: 0 14px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
-        .subtask-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-        .subtask-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            padding: 4px 8px;
-            border-radius: 20px;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-        }
-        .subtask-item input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
-        .subtask-item .subtask-text { flex: 1; }
-        .subtask-item .subtask-text.done { text-decoration: line-through; color: var(--text-muted); }
-        .subtask-item .subtask-delete {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 0.7rem;
-        }
-        .subtask-item .subtask-delete:hover { color: var(--danger); }
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
-        .empty-state i { font-size: 2.8rem; display: block; margin-bottom: 12px; opacity: 0.3; }
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            backdrop-filter: blur(6px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 20px;
-        }
-        .modal-overlay.open { display: flex; }
-        .modal {
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            padding: 30px;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-            border: 1px solid var(--border-color);
-        }
-        .modal.calendar-modal-content { max-width: 1180px; }
-        .modal.weekly-modal-content { max-width: 760px; }
-        .modal h3 { margin-bottom: 16px; }
-        .modal textarea, .modal input, .modal select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            background: var(--bg-input);
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            outline: none;
-            margin-bottom: 12px;
-        }
-        .modal textarea { min-height: 100px; resize: vertical; }
-        .modal textarea:focus, .modal input:focus, .modal select:focus { border-color: var(--accent); }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-        .modal-actions button {
-            padding: 8px 24px;
-            border-radius: 40px;
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-        .modal-actions .save-btn { background: var(--accent); color: white; }
-        .modal-actions .save-btn:hover { background: var(--accent-hover); }
-        .modal-actions .cancel-btn { background: var(--bg-input); color: var(--text-secondary); }
-        .modal-actions .cancel-btn:hover { background: var(--border-color); }
-        .toast-container {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-width: 400px;
-        }
-        .toast {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px 20px;
-            box-shadow: var(--shadow-hover);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            animation: slideIn 0.3s ease;
-        }
-        .toast.success { border-left: 4px solid var(--success); }
-        .toast.error { border-left: 4px solid var(--danger); }
-        .toast.info { border-left: 4px solid var(--accent); }
-        .toast.warning { border-left: 4px solid var(--warning); }
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @media (max-width: 600px) {
-            body { padding: 10px; }
-            .app-container { gap: 12px; }
-            .sidebar { position: static; padding: 16px 14px; }
-            .sidebar-header { margin-bottom: 14px; }
-            .sidebar-header h2 { font-size: 1.1rem; }
-            .project-list { max-height: 220px; }
-            .weekly-todo { max-height: 190px; margin-top: 10px; }
-            .add-task-form { flex-direction: column; border-radius: 20px; }
-            .add-task-form input, .add-task-form select, .add-task-form textarea { flex: 1 1 100% !important; }
-            .main-content { padding: 18px; }
-            .task-row { flex-direction: column; }
-            .task-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
-            .subtask-section { margin-left: 0; }
-            .automation-banner { flex-direction: column; text-align: center; }
-            .automation-banner .banner-left { flex-direction: column; text-align: center; }
-            .banner-right { width: 100%; justify-content: center; }
-        }
-    </style>
-    <script src="auth.js"></script>
+<meta charset="utf-8">
+<title>Personal Task Manager</title>
+<script src="/auth.js"></script>
+<script>requireDashboardAuth();</script>
+<script src="/vendor/react.js"></script>
+<script src="/vendor/react-dom.js"></script>
+<script src="/support.js"></script>
 </head>
 <body>
-<script>requireDashboardAuth();</script>
-<button type="button" onclick="signOut()" style="position:fixed;top:16px;right:20px;z-index:20;padding:8px 14px;border:1px solid var(--border-color);border-radius:40px;background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;">Sign out</button>
-
-<!-- ===== APP ===== -->
-<div class="app-container">
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <h2><i class="fas fa-tasks"></i> Projects</h2>
-            <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
-        </div>
-        <div class="project-form">
-            <input type="text" id="newProjectInput" placeholder="New project..." />
-            <button id="addProjectBtn"><i class="fas fa-plus"></i></button>
-        </div>
-        <div class="project-list" id="projectList"></div>
-        <div class="home-actions">
-            <div class="worklist-actions">
-                <button class="weekly-send-btn" id="weeklyTasksBtn"><i class="far fa-calendar-check"></i> This week's tasks</button>
-                <button class="weekly-send-btn" id="overdueTasksBtn"><i class="fas fa-triangle-exclamation"></i> Crossed deadline tasks</button>
-                <button class="weekly-send-btn" id="todayTasksBtn"><i class="fas fa-sun"></i> Today's worklist</button>
-                <button class="weekly-send-btn" id="doneTodayBtn"><i class="fas fa-check-double"></i> What I have done today</button>
-            </div>
-            <button class="weekly-send-btn" id="myCalendarBtn"><i class="far fa-calendar-alt"></i> My Calendar</button>
-            <button class="weekly-send-btn" id="activityBtn"><i class="fas fa-clock-rotate-left"></i> Activity history</button>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <div class="main-header">
-            <h2 id="currentProjectTitle">Select a project <small>or create one</small></h2>
-            <div class="header-actions">
-                <button id="editProjectBtn" title="Edit project name"><i class="fas fa-pen"></i> Edit name</button>
-                <button class="btn-webhook" id="projectWebhookBtn"><i class="fas fa-link"></i> Set Webhook</button>
-                <button id="deleteProjectBtn" style="color:var(--danger);"><i class="fas fa-trash"></i> Delete</button>
-            </div>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="statTotal">0</div></div>
-            <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="statPending">0</div></div>
-            <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" id="statCompleted">0</div></div>
-        </div>
-
-        <div class="search-bar">
-            <input type="text" id="searchInput" placeholder="🔍 Search tasks..." />
-            <select id="filterPriority">
-                <option value="all">All Priorities</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-            </select>
-            <select id="filterStatus">
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="completed">Completed</option>
-            </select>
-            <select id="filterTag">
-                <option value="all">All Tags</option>
-                <option value="work">💼 Work</option>
-                <option value="personal">🧑 Personal</option>
-                <option value="urgent">⚡ Urgent</option>
-                <option value="idea">💡 Idea</option>
-                <option value="other">📌 Other</option>
-            </select>
-            <select id="sortTasks" title="Sort tasks">
-                <option value="manual">Manual order</option>
-                <option value="deadline">Deadline</option>
-                <option value="priority">Priority</option>
-                <option value="status">Status</option>
-            </select>
-        </div>
-
-        <button class="header-actions button add-task-toggle" id="addTaskToggle"><i class="fas fa-plus"></i> Add task</button>
-        <div class="add-task-form is-hidden" id="addTaskForm">
-            <input type="text" id="taskTitleInput" placeholder="Task title..." />
-            <input type="date" id="taskStartInput" title="Start date" />
-            <input type="date" id="taskDueInput" />
-            <select id="taskPrioritySelect">
-                <option value="low">🟢 Low</option>
-                <option value="medium" selected>🟡 Medium</option>
-                <option value="high">🔴 High</option>
-            </select>
-            <select id="taskTagSelect">
-                <option value="work">💼 Work</option>
-                <option value="personal">🧑 Personal</option>
-                <option value="urgent">⚡ Urgent</option>
-                <option value="idea">💡 Idea</option>
-                <option value="other">📌 Other</option>
-            </select>
-            <textarea id="taskNotesInput" placeholder="Notes (optional)"></textarea>
-            <button id="addTaskBtn"><i class="fas fa-plus"></i> Add</button>
-        </div>
-
-        <div class="task-list-header">
-            <h3>Tasks</h3>
-            <span class="task-count-badge" id="taskCountBadge">0 tasks</span>
-        </div>
-        <div class="task-list" id="taskList">
-            <div class="empty-state">
-                <i class="fas fa-clipboard-list"></i>
-                No tasks in this project. Add one above!
-            </div>
-        </div>
-        <section class="gantt-panel" id="ganttPanel">
-            <div class="gantt-header"><h3>Project timeline</h3><span class="task-count-badge" id="ganttRange"></span></div>
-            <div id="ganttChart"></div>
-        </section>
-    </main>
+<button type="button" onclick="signOut()" style="position:fixed;top:12px;right:12px;z-index:9999;border:1px solid #e2e2e2;background:#fff;border-radius:8px;padding:8px 12px;color:#111">Sign out</button>
+<x-dc>
+<helmet>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+body{margin:0}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+button{cursor:pointer}
+a{text-decoration:none}
+.jname{color:#111;transition:color .15s}
+.jn:hover .jname,.jn:focus-visible .jname{color:#EC008C}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:900px;background:#fff;color:#111;font-family:Inter,system-ui,sans-serif;font-size:14px">
+<div style="flex:0 0 240px;box-sizing:border-box;padding:24px 16px;border-right:1px solid #ececec;display:flex;flex-direction:column;gap:20px">
+<div style="font-weight:600;font-size:16px;padding:0 8px">Mono<span style="color:{{accent}}">.</span>tasks</div>
+<div style="display:flex;background:#f4f4f5;border-radius:10px;padding:3px">
+<button onClick="{{goWork}}" style="flex:1;border:0;border-radius:8px;min-height:44px;background:{{workBg}};color:#111;font-weight:500">Work</button>
+<button onClick="{{goPers}}" style="flex:1;border:0;border-radius:8px;min-height:44px;background:{{persBg}};color:#111;font-weight:500">Personal</button>
+</div>
+<div style="font-size:11px;color:#6b6b6b;padding:0 8px;letter-spacing:.06em">PROJECTS</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{projects}}" as="pr" hint-placeholder-count="3">
+<button onClick="{{pr.pick}}" style="text-align:left;border:0;border-radius:8px;padding:10px 8px;min-height:44px;background:{{pr.bg}};color:#111;font-size:14px;display:flex;justify-content:space-between"><span>{{pr.name}}</span><span style="color:#6b6b6b;font-size:12px">{{pr.pct}}%</span></button>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><button onClick="{{toggleNp}}" style="border:1px dashed #c9ccd4;background:#fff;border-radius:8px;min-height:44px;color:#111">+ New project</button><sc-if value="{{np}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><input value="{{npf.name}}" onInput="{{setNpName}}" aria-label="Project name" placeholder="Project name" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 10px"><textarea value="{{npf.desc}}" onInput="{{setNpDesc}}" rows="3" aria-label="Project description" placeholder="Description / notes" style="border:1px solid #e2e2e2;border-radius:8px;padding:8px"></textarea><button onClick="{{polishNp}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:44px">Polish with AI</button><button onClick="{{createProject}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px">Create project</button></div></sc-if></div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+<button onClick="{{toggleAi}}" style="border:1px solid #111;background:#111;color:#fff;border-radius:10px;min-height:44px;font-weight:500">AI assistant</button>
+<sc-if value="{{showLockBtn}}" hint-placeholder-val="{{false}}"><button onClick="{{lockNow}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:10px;min-height:44px">Lock personal space</button></sc-if>
+</div>
 </div>
 
-<!-- ===== MODALS ===== -->
-<div class="modal-overlay" id="notesModal">
-    <div class="modal">
-        <h3><i class="fas fa-pen"></i> Edit Task</h3>
-        <input type="text" id="modalTaskTitle" placeholder="Task title..." />
-        <input type="date" id="modalTaskStart" title="Start date" />
-        <input type="date" id="modalTaskDue" />
-        <select id="modalTaskPriority">
-            <option value="low">🟢 Low</option>
-            <option value="medium">🟡 Medium</option>
-            <option value="high">🔴 High</option>
-        </select>
-        <select id="modalTaskStatus">
-            <option value="pending">Not started / In progress</option>
-            <option value="completed">Completed</option>
-        </select>
-        <textarea id="modalNotesText" placeholder="Add detailed notes..."></textarea>
-        <div class="modal-actions">
-            <button class="cancel-btn" id="modalCancelBtn">Cancel</button>
-            <button class="save-btn" id="modalSaveBtn">Save</button>
-        </div>
-    </div>
+<div style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 36px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+<div><div style="font-size:12px;color:#6b6b6b">{{wsLabel}}</div><h1 style="margin:2px 0 0;font-size:26px;font-weight:700;color:#EC008C">{{pname}}</h1><div style="font-size:13px;color:#6b6b6b;margin-top:4px;max-width:560px">{{pdesc}}</div></div>
+<div style="display:flex;gap:2px;flex-wrap:wrap">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" style="border:0;border-bottom:2px solid {{t.line}};background:#fff;padding:10px 12px;min-height:44px;font-size:14px;color:{{t.fg}};font-weight:500">{{t.label}}</button>
+</sc-for>
+</div>
 </div>
 
-<div class="modal-overlay" id="activityModal">
-    <div class="modal weekly-modal-content">
-        <button class="calendar-close" id="activityCloseBtn" title="Close activity"><i class="fas fa-times"></i></button>
-        <h3><i class="fas fa-clock-rotate-left"></i> Daily activity</h3>
-        <div id="activityList"></div>
-    </div>
+<div style="font-size:12px;color:#126a47;margin-top:12px;min-height:16px">{{toast}}</div>
+<div style="position:relative;margin-top:12px">
+<div style="filter:{{blur}};pointer-events:{{pe}}">
+
+<sc-if value="{{isJourney}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column"><div style="order:2;font-size:12px;color:#6b6b6b;margin-bottom:8px">PROJECT JOURNEY · click a milestone to see its work</div>
+<div style="order:2;overflow-x:auto;border:1px solid #ececec;border-radius:12px;padding:24px 8px 12px">
+<div style="display:flex;min-width:{{jw}}px">
+<sc-for list="{{journey}}" as="m" hint-placeholder-count="6">
+<button class="jn" onClick="{{m.pick}}" style="flex:1 0 150px;border:0;border-bottom:3px solid {{m.sel}};background:#fff;position:relative;padding:0 8px 12px;text-align:center;color:#111">
+<sc-if value="{{m.hasNext}}" hint-placeholder-val="{{true}}"><div style="position:absolute;top:21px;left:50%;width:100%;height:3px;background:{{m.line}}"></div></sc-if>
+<div style="position:relative;margin:0 auto 10px;width:44px;height:44px;border-radius:50%;box-sizing:border-box;border:3px solid {{m.bd}};background:{{m.bg}};color:{{m.fg}};display:flex;align-items:center;justify-content:center;font-weight:600">{{m.num}}</div>
+<div class="jname" style="font-weight:700;font-size:14px">{{m.name}}</div>
+<div style="font-size:12px;color:#6b6b6b;margin-top:2px">{{m.count}} · {{m.due}}</div>
+<div style="font-size:11px;color:#6b6b6b;margin-top:4px">{{m.subs}}</div>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="order:1;display:flex;flex-wrap:wrap;gap:24px;margin:0 0 24px">
+<div style="flex:1 1 260px;border:1px solid #ececec;border-radius:12px;padding:20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+<div style="width:130px;height:130px;border-radius:50%;background:{{pie}};display:flex;align-items:center;justify-content:center"><div style="width:84px;height:84px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:600">{{ppct}}%</span><span style="font-size:11px;color:#6b6b6b">complete</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:{{l.c}}"></span>{{l.t}}</div></sc-for>
+</div>
+</div>
+<div style="flex:2 1 360px;border:1px solid #ececec;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;color:#6b6b6b">PROGRESS BY MILESTONE</div>
+<sc-for list="{{journey}}" as="b" hint-placeholder-count="6">
+<button onClick="{{b.pick}}" style="display:flex;align-items:center;gap:12px;border:0;background:#fff;min-height:36px;padding:0;text-align:left;color:#111"><span style="flex:0 0 170px;font-size:13px">{{b.name}}</span><span style="flex:1;height:10px;border-radius:5px;background:#efefef"><span style="display:block;width:{{b.pct}}%;height:10px;border-radius:5px;background:{{accent}}"></span></span><span style="flex:0 0 40px;font-size:12px;color:#6b6b6b">{{b.pct}}%</span></button>
+</sc-for>
+</div>
+</div>
+</div></sc-if>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;color:#6b6b6b;font-size:13px">
+<span>{{doneCount}} of {{total}} tasks done · {{overdue}} overdue</span>
+<sc-if value="{{filtered}}" hint-placeholder-val="{{false}}"><button onClick="{{showAll}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:999px;padding:6px 12px;min-height:36px">Show all milestones</button></sc-if>
+</div>
+<div style="border:1px solid #ececec;border-radius:12px;overflow:hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div>
+<sc-if value="{{r.isMs}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:12px;align-items:center;padding:10px 16px;background:#fafafa;border-bottom:1px solid #f1f1f1"><span style="font-weight:700;font-size:19px;color:#EC008C;flex:1">{{r.name}}<span style="display:block;font-weight:400;font-size:12px;color:#6b6b6b;white-space:pre-line">{{r.notes}}</span></span><span style="font-size:12px;color:#6b6b6b">{{r.info}}</span><span style="font-size:12px;font-weight:500">{{r.pct}}%</span></div></sc-if>
+<sc-if value="{{r.isSub}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:12px;align-items:center;padding:8px 16px 8px 36px;border-bottom:1px solid #f4f4f4"><span style="font-weight:500;font-size:13px;flex:1">› {{r.name}}<span style="display:block;font-weight:400;font-size:12px;color:#6b6b6b;white-space:pre-line">{{r.notes}}</span></span><span style="font-size:12px;color:#6b6b6b">{{r.info}}</span></div></sc-if>
+<sc-if value="{{r.isTask}}" hint-placeholder-val="{{true}}">
+<div style="border-bottom:1px solid #f4f4f4;padding:4px 16px 4px {{r.pad}}">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:48px">
+<button onClick="{{r.toggle}}" style="flex:1 1 200px;text-align:left;border:0;background:#fff;min-height:44px;font-weight:500;color:#111">{{r.n}} <span style="font-size:11px;color:#8a4b00;font-weight:400">{{r.tag}}</span></button>
+<span style="font-size:12px;color:{{r.dueFg}}">{{r.dates}}</span>
+<span style="font-size:12px;color:#6b6b6b;min-width:90px">{{r.who}}</span>
+<button onClick="{{r.cycle}}" style="border:0;border-radius:999px;padding:6px 14px;min-height:36px;background:{{r.bg}};color:{{r.fg}};font-weight:500;font-size:12px">{{r.label}}</button>
+</div>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-wrap:wrap;gap:10px;padding:8px 0 14px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Move under<select value="{{r.loc}}" onChange="{{r.setLoc}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:40px;padding:0 8px;background:#fff"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Start<input type="date" value="{{r.s}}" onInput="{{r.setS}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:40px;padding:0 8px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Deadline<input type="date" value="{{r.e}}" onInput="{{r.setE}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:40px;padding:0 8px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Assigned to / people<input value="{{r.who}}" onInput="{{r.setWho}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:40px;padding:0 8px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Depends on<input value="{{r.dep}}" onInput="{{r.setDep}}" placeholder="person or task" style="border:1px solid #e2e2e2;border-radius:8px;min-height:40px;padding:0 8px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b;flex:1 1 100%">Notes<textarea value="{{r.notes}}" onInput="{{r.setNotes}}" rows="2" style="border:1px solid #e2e2e2;border-radius:8px;padding:8px"></textarea></label>
+<button onClick="{{r.polish}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:40px;padding:0 14px">Polish notes with AI</button><button onClick="{{r.del}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:40px;padding:0 14px;color:#b42318">Delete task</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:20px;border:1px solid #ececec;border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Add<select value="{{kind}}" onChange="{{setKind}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 8px;background:#fff"><option value="task">Task</option><option value="sub">Sub-milestone</option><option value="ms">Milestone</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b;flex:1 1 200px">Title<input value="{{f.title}}" onInput="{{setTitle}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 10px"></label>
+<sc-if value="{{needLoc}}" hint-placeholder-val="{{true}}"><label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Under<select value="{{f.loc}}" onChange="{{setLoc}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 8px;background:#fff"><sc-for list="{{formOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label></sc-if>
+<sc-if value="{{isTaskKind}}" hint-placeholder-val="{{true}}">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Start<input type="date" value="{{f.s}}" onInput="{{setFs}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 8px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Deadline<input type="date" value="{{f.e}}" onInput="{{setFe}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 8px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Assigned to<input value="{{f.who}}" onInput="{{setFwho}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 8px;width:130px"></label>
+</sc-if>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b;flex:1 1 100%">Notes / description<textarea value="{{fnotes}}" onInput="{{setFnotes}}" rows="2" style="border:1px solid #e2e2e2;border-radius:8px;padding:8px"></textarea></label><button onClick="{{polishF}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:44px;padding:0 16px">Polish with AI</button><button onClick="{{add}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px;padding:0 20px">Add</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isField}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:1 1 340px;display:flex;flex-direction:column;gap:12px">
+<div style="font-weight:700;font-size:16px;color:#EC008C">Field drafts <span style="font-weight:400;color:#6b6b6b;font-size:12px">· {{nDrafts}} saved</span></div>
+<div style="font-size:12px;color:#6b6b6b">Jot points in the field. They stay as drafts until you generate the report.</div>
+<div style="border:1px solid #ececec;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<select value="{{fd.cat}}" onChange="{{setFdCat}}" aria-label="Category" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 8px;background:#fff"><sc-for list="{{cats}}" as="c" hint-placeholder-count="5"><option value="{{c.v}}">{{c.v}}</option></sc-for></select>
+<input value="{{fd.loc}}" onInput="{{setFdLoc}}" aria-label="Place and date" placeholder="Place / date, e.g. Kurigram, 6 Nov" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 10px">
+<textarea value="{{fd.text}}" onInput="{{setFdText}}" rows="3" aria-label="Field point" placeholder="Write your point quickly…" style="border:1px solid #e2e2e2;border-radius:8px;padding:8px"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{polishFd}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:44px;padding:0 14px">Polish with AI</button><button onClick="{{addDraft}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px;padding:0 18px">Save as draft</button></div>
+</div>
+<sc-for list="{{drafts}}" as="d" hint-placeholder-count="2">
+<div style="border:1px solid #ececec;border-radius:10px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#6b6b6b"><span>{{d.cat}} · {{d.loc}}</span><span>Draft</span></div><div style="margin:6px 0;white-space:pre-line">{{d.text}}</div><div style="display:flex;gap:8px"><button onClick="{{d.polish}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:40px;padding:0 12px">Polish</button><button onClick="{{d.del}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:40px;padding:0 12px;color:#b42318">Delete</button></div></div>
+</sc-for>
+</div>
+<div style="flex:1.4 1 460px;display:flex;flex-direction:column;gap:12px">
+<div style="font-weight:700;font-size:16px;color:#EC008C">Report</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b;flex:1 1 160px">Organisation<input value="{{brand.org}}" onInput="{{setOrg}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 10px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b;flex:1 1 160px">Report title<input value="{{brand.title}}" onInput="{{setBTitle}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;padding:0 10px"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b">Brand colour<input type="color" value="{{brandColor}}" onInput="{{setColor}}" style="border:1px solid #e2e2e2;border-radius:8px;min-height:44px;width:64px;padding:2px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b6b6b;flex:1 1 100%">Purpose of the visit<textarea value="{{brand.purpose}}" onInput="{{setPurpose}}" rows="2" style="border:1px solid #e2e2e2;border-radius:8px;padding:8px"></textarea></label>
+<button onClick="{{gen}}" style="border:0;background:{{brandColor}};color:#fff;border-radius:8px;min-height:44px;padding:0 18px;font-weight:500">Generate professional report</button>
+<button onClick="{{printIt}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:44px;padding:0 16px">Print / save PDF</button>
+</div>
+<sc-if value="{{rep}}" hint-placeholder-val="{{false}}">
+<div style="border:1px solid #e2e2e2;border-radius:6px;overflow:hidden">
+<div style="background:{{brandColor}};color:#fff;padding:28px 32px"><div style="font-size:12px;letter-spacing:.08em">{{brand.org}}</div><div style="font-size:26px;font-weight:600;margin-top:6px">{{brand.title}}</div><div style="font-size:12px;margin-top:6px">{{pname}} · {{today}}</div></div>
+<div style="padding:28px 32px;display:flex;flex-direction:column;gap:20px;line-height:1.55">
+<div><div style="font-weight:600;color:{{brandColor}};margin-bottom:6px">Summary</div><div style="white-space:pre-line">{{summary}}</div></div>
+<sc-for list="{{secs}}" as="sec" hint-placeholder-count="3">
+<div><div style="font-weight:600;color:{{brandColor}};margin-bottom:6px;border-bottom:1px solid #ececec;padding-bottom:4px">{{sec.h}}</div>
+<sc-for list="{{sec.items}}" as="it" hint-placeholder-count="2"><div style="margin-bottom:8px;white-space:pre-line">{{it.t}}<span style="display:block;font-size:12px;color:#6b6b6b">{{it.m}}</span></div></sc-for></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="font-size:12px;color:#6b6b6b">Layout is a standard report structure. Share your sample report and I will match its exact sections and style.</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGantt}}" hint-placeholder-val="{{false}}">
+<div style="border:1px solid #ececec;border-radius:12px;overflow-x:auto">
+<div style="min-width:900px;padding:12px 16px">
+<div style="display:flex;justify-content:flex-end;margin-bottom:22px"><button onClick="{{download}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:8px;min-height:44px;padding:0 16px">Download plan (CSV)</button></div>
+<div style="margin-left:230px;position:relative;height:28px;border-bottom:1px solid #e2e2e2"><sc-for list="{{mons}}" as="mo" hint-placeholder-count="6"><div style="position:absolute;top:0;height:28px;left:{{mo.left}};width:{{mo.width}};box-sizing:border-box;border-left:1px solid #e2e2e2;padding:6px;font-size:11px;font-weight:500;color:#444;white-space:nowrap;overflow:hidden">{{mo.label}}</div></sc-for><div style="position:absolute;top:-16px;left:{{todayLeft}};font-size:10px;font-weight:600;color:#b42318;transform:translateX(-50%)">Today</div></div>
+<div style="position:relative"><div style="position:absolute;left:230px;right:0;top:0;bottom:0;pointer-events:none"><sc-for list="{{mons}}" as="ml" hint-placeholder-count="6"><div style="position:absolute;top:0;bottom:0;left:{{ml.left}};border-left:1px solid #f0f0f0"></div></sc-for><div style="position:absolute;top:0;bottom:0;left:{{todayLeft}};border-left:2px solid #b42318"></div></div>
+<sc-for list="{{gantt}}" as="g" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;height:46px;border-top:1px solid #f4f4f4">
+<div style="flex:0 0 230px;box-sizing:border-box;padding-right:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:{{g.w}};color:{{g.col}};padding-left:{{g.pad}}px">{{g.n}}<span style="display:block;font-size:11px;font-weight:400;color:#6b6b6b">{{g.dates}}</span></div>
+<div style="flex:1;position:relative;height:100%"><div style="position:absolute;top:16px;height:14px;border-radius:7px;left:{{g.left}};width:{{g.width}};background:{{g.bar}}"></div></div>
+</div>
+</sc-for>
+</div><div style="margin-top:10px;font-size:12px;color:#6b6b6b">Pink bar: milestone span · Red line: today · Grey: to do · Blue: in progress · Green: done. Dates come from each task's start and deadline.</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDeliv}}" hint-placeholder-val="{{false}}">
+<div style="border:1px solid #ececec;border-radius:12px;overflow:hidden">
+<sc-for list="{{delivs}}" as="d" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #f1f1f1;flex-wrap:wrap">
+<button onClick="{{d.toggle}}" aria-label="Mark done" style="width:44px;height:44px;border:0;background:#fff;font-size:18px;color:{{d.fg}}">{{d.mark}}</button>
+<span style="flex:1 1 180px;font-weight:500">{{d.n}}</span>
+<input value="{{d.link}}" onInput="{{d.setLink}}" aria-label="Google Drive link" placeholder="Paste Google Drive link" style="flex:2 1 260px;border:1px solid #e2e2e2;border-radius:8px;padding:0 12px;min-height:44px">
+<a href="{{d.link}}" style="color:{{accent}};font-size:13px;font-weight:500;min-width:90px">Open in Drive</a>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isTracker}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<div style="flex:2 1 420px;border:1px solid #ececec;border-radius:12px;overflow:hidden">
+<div style="padding:12px 16px;font-weight:700;font-size:16px;color:#EC008C;border-bottom:1px solid #f1f1f1">PhD professor tracker</div>
+<sc-for list="{{profs}}" as="f" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:6px 16px;border-bottom:1px solid #f4f4f4;flex-wrap:wrap;min-height:52px">
+<div style="flex:1 1 180px"><div style="font-weight:500">{{f.n}}</div><div style="font-size:12px;color:#6b6b6b">{{f.u}} · reminder {{f.due}}</div></div>
+<button onClick="{{f.cycle}}" style="border:0;border-radius:999px;padding:6px 14px;min-height:36px;background:{{f.bg}};color:{{f.fg}};font-size:12px;font-weight:500">{{f.label}}</button>
+</div>
+</sc-for>
+</div>
+<div style="flex:1 1 260px;border:1px solid #ececec;border-radius:12px;overflow:hidden">
+<div style="padding:12px 16px;font-weight:700;font-size:16px;color:#EC008C;border-bottom:1px solid #f1f1f1">Initiatives &amp; ventures</div>
+<sc-for list="{{inis}}" as="i" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px;border-bottom:1px solid #f4f4f4;min-height:52px">
+<span style="font-weight:500">{{i.n}}</span>
+<button onClick="{{i.cycle}}" style="border:1px solid #e2e2e2;background:#fff;border-radius:999px;padding:6px 12px;min-height:36px;font-size:12px">{{i.label}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
 </div>
 
-<div class="modal-overlay" id="webhookModal">
-    <div class="modal">
-        <h3><i class="fas fa-link"></i> Webhook for: <span id="webhookProjectName">Loading...</span></h3>
-        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:12px;">
-            Only <strong>WORK</strong> and <strong>URGENT</strong> tasks will be sent to this webhook.
-            Personal/idea tasks stay private.
-        </p>
-        <input type="text" id="webhookInput" placeholder="https://chat.googleapis.com/v1/spaces/..." />
-        <div class="modal-actions">
-            <button class="cancel-btn" id="webhookCancelBtn">Cancel</button>
-            <button class="save-btn" id="webhookSaveBtn">Save Webhook</button>
-        </div>
-    </div>
+<sc-if value="{{locked}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:80px">
+<div style="background:#fff;border:1px solid #e2e2e2;border-radius:14px;padding:24px;width:280px;box-shadow:0 8px 30px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:12px">
+<div style="font-weight:600">Personal space is locked</div>
+<input type="password" value="{{pw}}" onInput="{{setPw}}" aria-label="Passcode" placeholder="Passcode" style="border:1px solid #e2e2e2;border-radius:8px;padding:0 12px;min-height:44px">
+<button onClick="{{unlock}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px">Unlock</button>
+<div style="font-size:12px;color:#6b6b6b">{{pwMsg}}</div>
+</div>
+</div>
+</sc-if>
+</div>
 </div>
 
-<div class="modal-overlay" id="projectNameModal">
-    <div class="modal">
-        <h3><i class="fas fa-folder"></i> Edit Project Name</h3>
-        <input type="text" id="projectNameInput" placeholder="Project name..." />
-        <div class="modal-actions">
-            <button class="cancel-btn" id="projectNameCancelBtn">Cancel</button>
-            <button class="save-btn" id="projectNameSaveBtn">Save</button>
-        </div>
-    </div>
+<sc-if value="{{aiOpen}}" hint-placeholder-val="{{false}}">
+<div style="flex:0 0 340px;box-sizing:border-box;padding:24px 20px;border-left:1px solid #ececec;display:flex;flex-direction:column;gap:12px">
+<div style="font-weight:600">DeepSeek AI assistant</div>
+<input type="password" value="{{apiKey}}" onInput="{{setKey}}" aria-label="API token" placeholder="Paste your API token" style="border:1px solid #e2e2e2;border-radius:8px;padding:0 12px;min-height:44px">
+<div style="font-size:12px;color:#6b6b6b">{{keyNote}}</div>
+<div style="font-size:12px;color:#6b6b6b">Your API key is used for requests only and is not saved. Replies use the active project context and do not change tasks automatically.</div>
+<div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;border:1px solid #ececec;border-radius:8px;padding:10px">
+<sc-for list="{{aiMessages}}" as="m" hint-placeholder-count="2"><div style="white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;border-radius:8px;background:{{m.bg}}"><strong>{{m.label}}</strong><div>{{m.content}}</div></div></sc-for>
+<sc-if value="{{aiLoading}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#6b6b6b">DeepSeek is thinking…</div></sc-if>
+<sc-if value="{{aiError}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:12px;color:#b42318">{{aiError}}</div></sc-if>
 </div>
-
-<div class="modal-overlay calendar-overlay" id="calendarModal">
-    <div class="modal calendar-modal-content">
-        <button class="calendar-close" id="calendarCloseBtn" title="Close calendar"><i class="fas fa-times"></i></button>
-        <section class="calendar-modal-panel" id="calendarPanel">
-            <div class="gantt-header"><h3>2026 yearly calendar</h3><span class="task-count-badge">Deadlines by project</span></div>
-            <div class="calendar-legend" id="calendarLegend"></div>
-            <div class="year-calendar" id="yearCalendar"></div>
-        </section>
-    </div>
+<div style="font-size:12px;color:#6b6b6b;margin-top:8px">Suggested actions</div>
+<sc-for list="{{aiActions}}" as="a" hint-placeholder-count="4"><button onClick="{{a.ask}}" style="text-align:left;border:1px solid #e2e2e2;background:#fff;border-radius:8px;padding:10px 12px;min-height:44px">{{a.label}}</button></sc-for>
+<textarea value="{{aiInput}}" onInput="{{setAiInput}}" aria-label="Message the AI assistant" placeholder="Ask about this project or its tasks…" rows="3" style="border:1px solid #e2e2e2;border-radius:8px;padding:10px;resize:vertical"></textarea>
+<button onClick="{{sendAi}}" disabled="{{aiLoading}}" style="border:0;background:#111;color:#fff;border-radius:8px;min-height:44px;font-weight:500;opacity:{{aiLoading?'0.6':'1'}}">Send to DeepSeek</button>
 </div>
-
-<div class="modal-overlay" id="worklistModal">
-    <div class="modal weekly-modal-content">
-        <button class="calendar-close" id="worklistCloseBtn" title="Close worklist"><i class="fas fa-times"></i></button>
-        <section class="weekly-todo" style="border:0;margin:0;padding:0;max-height:none;">
-            <div class="weekly-todo-header">
-                <h3 id="worklistTitle"><i class="far fa-calendar-check"></i> This week's work</h3>
-                <div>
-                    <button class="weekly-send-btn" id="worklistWebhookBtn" title="Set worklist webhook"><i class="fas fa-link"></i></button>
-                    <button class="weekly-send-btn" id="sendWorklistBtn" title="Send worklist"><i class="fas fa-paper-plane"></i> Send</button>
-                </div>
-            </div>
-            <div id="worklistContent"></div>
-        </section>
-    </div>
+</sc-if>
 </div>
-
-<div class="toast-container" id="toastContainer"></div>
-
-<script>
-// ================================================================
-//  COMPLETE JAVASCRIPT - ALL FEATURES WORKING
-// ================================================================
-
-// ===== DATA LAYER =====
-let data = {
-    projects: {},
-    currentProjectId: null,
-    nextId: 1,
-    worklistWebhook: ''
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#EC008C","options":["#EC008C","#111111","#1f9d6b","#2f5bea"]},"$preview":{"width":1360,"height":920}}'>
+class Component extends DCLogic {
+constructor(props){
+super(props);
+let n=100;
+const day=(k)=>new Date(Date.UTC(2026,10,2+k)).toISOString().slice(0,10);
+const P=(name,M,T,dv)=>({name,ms:M.map((m,i)=>({id:'m'+i,name:m[0],subs:(m[1]||[]).map((x,j)=>({id:'m'+i+'s'+j,name:x}))})),tasks:T.map(t=>({id:'t'+(n++),ms:'m'+t[0],sub:t[1]<0?'':'m'+t[0]+'s'+t[1],n:t[2],s:day(t[3]),e:day(t[3]+t[4]),who:t[5],dep:'',notes:'',st:t[6]})),deliv:dv.map(x=>({n:x,link:'',done:false}))});
+const WM=[['Concept note development'],['Literature review'],['Field visit',['Field note','Visit report']],['Document making'],['Review & approval'],['Handover & closure']];
+const WD=['Concept note','Literature review','Field notes','Visit report','Final document','Handover pack'];
+this.state={ws:'work',pi:0,view:'journey',sel:'',open:'',locked:true,pw:'',pwMsg:'Demo passcode: 1234',aiOpen:false,apiKey:'',aiInput:'',aiMessages:[],aiLoading:false,aiError:'',nid:200,
+f:{title:'',loc:'',s:'',e:'',who:''},kind:'task',
+data:{work:[
+P('Food Security Baseline',WM,[[0,-1,'Draft concept note',0,5,'Me',2],[0,-1,'Donor feedback on concept',5,4,'Programme lead',1],[1,-1,'Collect and screen sources',4,8,'Me',1],[1,-1,'Write review summary',12,5,'Me',0],[2,-1,'Prepare visit plan and tools',14,5,'Field coordinator',0],[2,0,'Record daily field notes',20,6,'Me',0],[2,1,'Write visit report',26,5,'Me',0],[3,-1,'Draft final document',31,10,'Me',0],[4,-1,'Internal review',41,5,'Supervisor',0],[5,-1,'Hand over to partner',46,4,'Me',0]],WD),
+P('Women Livelihood Study',WM,[[0,-1,'Write concept note',3,6,'Me',1],[1,-1,'Review existing studies',8,10,'Me',0],[2,0,'Field notes',20,6,'Me',0],[2,1,'Visit report',26,5,'Me',0]],WD)],
+personal:[
+P('Blog',[['Ideas'],['Drafting'],['Publishing']],[[0,-1,'List 10 topics',0,3,'Me',2],[1,-1,'Draft first post',3,6,'Me',1],[2,-1,'Publish and share',10,2,'Me',0]],['Draft post','Published link']),
+P('PhD Applications',[['Shortlist'],['Outreach'],['Follow-up'],['Application']],[[0,-1,'Shortlist professors',0,5,'Me',1],[1,-1,'Send first emails',6,4,'Me',0],[2,-1,'Follow-up round',14,3,'Me',0],[3,-1,'Research proposal',10,14,'Me',0]],['CV','Research proposal','Email template']),
+P('Initiatives & Startup',[['Idea & validation'],['Prototype'],['Launch']],[[0,-1,'Interview 10 users',0,10,'Me',1],[1,-1,'Build prototype',10,15,'Me',0],[2,-1,'Pitch',26,3,'Me',0]],['One-page pitch','Budget sheet'])]},
+profs:[{n:'Prof. A. Rahman',u:'University A',due:'12 Nov',st:0},{n:'Prof. S. Lindqvist',u:'University B',due:'15 Nov',st:1},{n:'Prof. M. Okafor',u:'University C',due:'20 Nov',st:2}],
+inis:[{n:'Community learning hub',st:1},{n:'Agri-tech venture',st:0}],drafts:[],brand:{org:'Your organisation',color:'#EC008C',title:'Field Visit Report',purpose:''},rep:false,fd:{cat:'Observation',loc:'',text:''},np:false,npf:{name:'',desc:''},toast:''};
+try{const sv=JSON.parse(localStorage.getItem('mt_v1')||'null');if(sv)Object.assign(this.state,sv);}catch(e){}
+if(!this.state.data.work.some(x=>x.name==='IDP Graduation Criteria')){this.state.data.work.push(this.buildIdp());Object.assign(this.state,{ws:'work',pi:this.state.data.work.length-1,view:'journey',sel:'',open:''});}
+if(this.state.brand&&this.state.brand.color==='#2f5bea')this.state.brand.color='#EC008C';
+const ip=this.state.data.work.find(x=>x.name==='IDP Graduation Criteria');
+if(ip&&!ip.exitDropped){const ids=ip.ms.filter(m=>m.name==='Exit tool for old VDOs').map(m=>m.id);ip.ms=ip.ms.filter(m=>!ids.includes(m.id));ip.tasks=ip.tasks.filter(t=>!ids.includes(t.ms));ip.deliv=ip.deliv.filter(d=>d.n!=='Exit tool for old VDOs');ip.desc=(ip.desc||'').replace(' and an immediate graduation tool for long-running VDOs','');ip.exitDropped=true;}
+}
+buildIdp(){
+const M=[['Context & onboarding',['Field visits','Literature review']],['Household-level indicators',['Review meetings']],['Baseline questionnaire & field test',['Dinajpur field test']],['Community-level indicators',['Review meetings']],['Scoring criteria',['Review meetings']],['Data tools with T4D'],['Field operationalization'],['Exit tool for old VDOs',['Review meetings']]];
+const T=[
+[0,-1,'Workshop with IDP HO and field staff on the VDO graduation problem','02-18',2,'IDP HO, field staff'],
+[0,0,'Field visit: Gaibandha char areas (5 days)','02-22',2,'PO bhai/apa','Kalai Suta, Dangar Char, Lal Chamar Char, Kanicharitabari Char. Shadowed POs. Output: IDP Field Visit (North Char) slides.'],
+[0,0,'Field visit: Rupsha (5 days)','03-08',2,'PO bhai/apa','Shadowed POs to understand IDP activities.'],
+[0,0,'Field visit: Haor area','',0,'','Not scheduled yet.'],
+[0,0,'Field visit: CHT area','',0,'','Not scheduled yet.'],
+[0,0,'Field visit: Barind area','',0,'','Not scheduled yet.'],
+[0,1,'Review IDP framework, AOP, ToC, DJS and workflow documents','',1,'Me','Ongoing.'],
+[0,-1,'Official onboarding and work-plan alignment','03-30',2,'Anjuman apa, Mokhles bhai'],
+[1,-1,'Explore UPG documents and draft first HH indicators','04-08',2,'Me'],
+[1,0,'Meeting 1: present initial draft, review context and indicators','04-09',2,'Inter-team'],
+[1,0,'Meeting 2 (online): discuss remaining indicators','04-13',2,'Inter-team'],
+[1,-1,'Understand review comments and edit document','04-26',2,'Me'],
+[1,0,'Meeting 3: field arguments with PMs','04-27',2,'PM bhais'],
+[1,0,'Meeting 4: PM field observations, live editing with inter-team','05-06',2,'PM bhais, inter-team'],
+[1,-1,'Initial draft of indicator definitions','05-18',2,'Me'],
+[1,0,'Meeting 5: review remaining indicators and HH definitions','05-24',2,'Inter-team'],
+[1,0,'Meeting 6: review remaining indicators and HH definitions','06-10',2,'Inter-team'],
+[1,0,'Meeting 7: HH indicator agreement and baseline questionnaire for field test','06-22',2,'Inter-team, Research team','21 indicators agreed, 8 mandatory. Baseline draft sent to Research team to edit.'],
+[1,0,'Meeting 8: learning report presented, reduce number of indicators','07-19',2,'Team'],
+[1,-1,'Finalize HH indicators and baseline questions','07-19',2,'Adib bhai','Reduced to 14 indicators, all mandatory.'],
+[1,-1,'Re-define definitions of edited indicators with team review','07-26',2,'Team members'],
+[2,-1,'Prepare baseline questionnaire draft (HH level)','07-06',2,'Gourab Dada (Research team)'],
+[2,-1,'Cross-check questionnaire with team and adjust','07-09',2,'Team'],
+[2,0,'Field test in Dinajpur and collect feedback','07-15',2,'Me'],
+[2,0,'Prepare learning report of the field test','07-19',2,'Me'],
+[2,-1,'Re-organize questionnaire for new indicators and definitions','07-28',2,'Team members'],
+[2,-1,'Finalize HH questionnaire with definitions after team review','08-02',2,'Team'],
+[3,-1,'Explore previous CL indicator drafts','07-12',2,'Me'],
+[3,-1,'Draft CL indicators','07-20',2,'Me'],
+[3,0,'Meeting 1: present initial draft, review context and indicators','07-24',2,'Team'],
+[3,-1,'Edit with feedback','07-31',2,'Me'],
+[3,0,'Meeting 2: present revised draft','08-03',2,'Team'],
+[3,-1,'Finalize CL indicators','08-05',2,'Me'],
+[4,0,'Ideation meeting on IDP scoring with MEAL thinking','05-05',2,'Sazid bhai'],
+[4,-1,'Learn from UPG BI on how scoring was set previously','05-12',2,'Mushfik bhai'],
+[4,-1,'Study previous scoring documents and WHO/UN guidance','',1,'Me','Continue until scoring is locked.'],
+[4,-1,'Draft proposed scoring across combinations and patterns','07-15',1,'Me'],
+[4,0,'Discuss scoring sheet with MEAL','07-20',0,'MEAL team'],
+[4,0,'Present scoring sheet to inter-team and take feedback','07-30',0,'Inter-team'],
+[4,-1,'Incorporate feedback, vet with MEAL, align with final indicators','08-05',0,'MEAL team'],
+[4,0,'Discuss with inter-team and MEAL, finalize scoring criteria','08-11',0,'Inter-team, MEAL'],
+[4,0,'Full-day workshop: final CL indicators and HH scoring system','08-13',0,'Team, MEAL','MEAL persons must be present.'],
+[5,-1,'Align with T4D team on indicator and baseline questions for Kobo','08-16',2,'T4D team'],
+[5,-1,'T4D presents Kobo questions to the team','09-02',2,'T4D team, Adib bhai'],
+[6,-1,'Draft training guideline','08-05',2,'Anjuman apa, Nusrat apa'],
+[6,-1,'Plan ToT timing and book venues','08-10',2,'Anjuman apa'],
+[6,-1,'ToT for AM, SS and PO on new indicators and baseline','08-30',2,'AM, SS, PO bhai/apa'],
+[7,-1,'Field visit: Mymensingh, VSSC UPG committee model','05-19',2,'PO, committee','Learn how POs and committees operate.'],
+[7,-1,'Explore and draft XYZ Committee model for IDP','06-23',0,'Me','','risk'],
+[7,-1,'Share draft with team and collect review','07-15',0,'Team','','risk'],
+[7,0,'Alignment meeting: scaling baseline/indicators to new VDOs, finalize new VDO areas','07-29',0,'Team'],
+[7,-1,'Draft revised indicator/baseline tool','08-10',0,'Me'],
+[7,0,'Review meeting on the exit tool','08-19',0,'Team'],
+[7,-1,'Complete the exit tool','08-30',0,'Me']];
+const last={};let k=0;
+const tasks=T.map(t=>{const e=t[3]?'2026-'+t[3]:'';let s='';if(e){const pv=last[t[0]];s=(pv&&pv<e)?pv:new Date(Date.parse(e)-(pv?3:7)*864e5).toISOString().slice(0,10);last[t[0]]=e;}return {id:'ti'+(k++),ms:'m'+t[0],sub:t[1]<0?'':'m'+t[0]+'s'+t[1],n:t[2],s,e,who:t[5]||'',dep:'',notes:t[6]||'',st:t[4],risk:!!t[7]};});
+const dv=(n,done,link)=>({n,link:link||'',done});
+return {name:'IDP Graduation Criteria',desc:'Developing IDP graduation indicators for upcoming VDOs and an immediate graduation tool for long-running VDOs. Objective: shape programme operations, support VDO platform exit and enable scale-up.',ms:M.map((m,i)=>({id:'m'+i,name:m[0],notes:'',subs:(m[1]||[]).map((x,j)=>({id:'m'+i+'s'+j,name:x,notes:''}))})),tasks,deliv:[dv('Task tracker (Google Sheet)',false,'https://docs.google.com/spreadsheets/d/1i6ZKBFE7PF5an_DjMjFlQGhyaw4YFrOGzh3FxImS73w/edit'),dv('IDP Field Visit (North Char) slides',true),dv('Previous literature review',true),dv('HH level draft for team',true),dv('HH indicators and definitions',true),dv('Baseline questionnaire',true),dv('Community level indicators and definitions',true),dv('Scoring criteria',false),dv('Exit tool for old VDOs',false)]};
+}
+componentDidUpdate(){try{const x=this.state;localStorage.setItem('mt_v1',JSON.stringify({data:x.data,profs:x.profs,inis:x.inis,drafts:x.drafts,brand:x.brand,nid:x.nid}));}catch(e){}}
+async sendAi(prompt=this.state.aiInput){
+const state=this.state, apiKey=state.apiKey.trim(), question=String(prompt||'').trim();
+if(state.aiLoading||!question)return;
+if(!apiKey){this.setState({aiError:'Enter your DeepSeek API key first.'});return;}
+const projects=state.data[state.ws], project=projects[Math.min(state.pi,projects.length-1)];
+const context={workspace:state.ws,project:{name:project.name,description:project.desc||'',milestones:project.ms.map(m=>({name:m.name,submilestones:m.subs.map(x=>x.name),tasks:project.tasks.filter(t=>t.ms===m.id).map(t=>({title:t.n,status:['To do','In progress','Done'][t.st]||'To do',start:t.s||'',deadline:t.e||'',assignedTo:t.who||'',notes:(t.notes||'').slice(0,500)}))})),deliverables:project.deliv.map(d=>({name:d.n,complete:d.done}))}};
+const previous=state.aiMessages.slice(-10).map(m=>({role:m.role,content:m.content}));
+const messages=[{role:'system',content:'You are a helpful personal task-management assistant. Answer clearly and use the supplied active-project context when relevant. Suggest plans, summaries, drafts, priorities, and next steps, but never claim that you changed a task or project: this chat is read-only. If information is missing, say so.'+'\n\nActive task-manager context:\n'+JSON.stringify(context)},...previous,{role:'user',content:question}];
+this.setState({aiInput:'',aiError:'',aiLoading:true,aiMessages:[...state.aiMessages,{role:'user',content:question,label:'You',bg:'#f4f4f5'}]});
+try{
+const response=await fetch('/api/deepseek-chat',{method:'POST',headers:{'Content-Type':'application/json','X-DeepSeek-API-Key':apiKey},body:JSON.stringify({messages})});
+const result=await response.json();
+if(!response.ok)throw new Error(result.error||'DeepSeek request failed.');
+if(typeof result.answer!=='string'||!result.answer.trim())throw new Error('DeepSeek returned an empty response.');
+this.setState({aiMessages:[...this.state.aiMessages,{role:'assistant',content:result.answer,label:'DeepSeek',bg:'#fff7fb'}],aiLoading:false});
+}catch(error){
+this.setState({aiError:error.message||'Unable to reach DeepSeek. Please try again.',aiLoading:false});
+}
+}
+renderVals(){
+const s=this.state, ws=s.ws, list=s.data[ws], pi=Math.min(s.pi,list.length-1), p=list[pi], TODAY='2026-11-04';
+const W=[0,.5,1], ST=['To do','In progress','Done'], BG=['#f1f2f4','#e6edff','#e2f5ec'], FG=['#444','#1c3fb0','#126a47'], BAR=['#c9ccd4','#2f5bea','#1f9d6b'];
+const wt=(t)=>{const d=(Date.parse(t.e)-Date.parse(t.s))/864e5+1;return d>0?d:1;};
+const avg=(ts)=>{const tw=ts.reduce((a,t)=>a+wt(t),0);return tw?Math.round(ts.reduce((a,t)=>a+W[t.st]*wt(t),0)/tw*100):0;};
+const upd=(fn)=>{const d=JSON.parse(JSON.stringify(s.data));fn(d[ws][pi]);this.setState({data:d});};
+const fmt=(d)=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}):'no date';
+const msOf=(m)=>p.tasks.filter(t=>t.ms===m.id);
+const hidden=ws==='personal'&&s.locked;
+const tabs=[['journey','Journey'],['list','Tasks'],['gantt','Timeline'],['deliv','Deliverables']];
+if(ws==='personal')tabs.push(['tracker','Tracker']);else tabs.push(['field','Field report']);
+const first=p.ms[0]?p.ms[0].id:'';
+const sel=p.ms.find(m=>m.id===s.sel)?s.sel:first;
+const locOpts=(subs)=>{const o=[];p.ms.forEach(m=>{o.push({v:m.id,l:m.name});if(subs)m.subs.forEach(x=>o.push({v:x.id,l:'    › '+x.name}));});return o;};
+const parse=(v)=>({ms:v.split('s')[0],sub:v.indexOf('s')>0?v:''});
+const rows=[];
+p.ms.forEach(m=>{
+if(s.view==='journey'&&m.id!==sel)return;
+const mt=msOf(m);
+rows.push({isMs:true,name:m.name,notes:m.notes||'',pct:avg(mt),info:mt.length+' tasks'});
+const taskRow=(t,pad)=>({isTask:true,pad,n:t.n,tag:t.risk?'· delayed':'',dates:fmt(t.s)+' → '+fmt(t.e),dueFg:(t.e&&t.e<TODAY&&t.st!==2)?'#b42318':'#6b6b6b',who:t.who||'Unassigned',label:ST[t.st],bg:BG[t.st],fg:FG[t.st],
+open:s.open===t.id,toggle:()=>this.setState({open:s.open===t.id?'':t.id}),cycle:()=>upd(q=>{const x=q.tasks.find(y=>y.id===t.id);x.st=(x.st+1)%3;}),
+s:t.s,e:t.e,dep:t.dep,notes:t.notes,loc:t.sub||t.ms,opts:locOpts(true),
+setLoc:(e)=>upd(q=>{const x=q.tasks.find(y=>y.id===t.id);const r=parse(e.target.value);x.ms=r.ms;x.sub=r.sub;}),
+setS:(e)=>upd(q=>{q.tasks.find(y=>y.id===t.id).s=e.target.value;}),setE:(e)=>upd(q=>{q.tasks.find(y=>y.id===t.id).e=e.target.value;}),
+setWho:(e)=>upd(q=>{q.tasks.find(y=>y.id===t.id).who=e.target.value;}),setDep:(e)=>upd(q=>{q.tasks.find(y=>y.id===t.id).dep=e.target.value;}),
+setNotes:(e)=>upd(q=>{q.tasks.find(y=>y.id===t.id).notes=e.target.value;}),
+del:()=>upd(q=>{q.tasks=q.tasks.filter(y=>y.id!==t.id);}),polish:()=>{upd(q=>{const y=q.tasks.find(z=>z.id===t.id);y.notes=tidy(y.notes||'');});this.setState({toast:NOTE});}});
+mt.filter(t=>!t.sub).forEach(t=>rows.push(taskRow(t,'36px')));
+m.subs.forEach(x=>{const st=mt.filter(t=>t.sub===x.id);rows.push({isSub:true,name:x.name,notes:x.notes||'',info:st.length+' tasks · '+avg(st)+'%'});st.forEach(t=>rows.push(taskRow(t,'56px')));});
+});
+const all=p.tasks, cnt=[0,1,2].map(k=>all.filter(t=>t.st===k).length), tot=all.length||1;
+const a=Math.round(cnt[2]/tot*100), b=Math.round((cnt[2]+cnt[1])/tot*100);
+const overdue=all.filter(t=>t.e&&t.e<TODAY&&t.st!==2).length;
+const journey=p.ms.map((m,i)=>{const mt=msOf(m),pc=avg(mt),done=pc===100&&mt.length>0,ds=mt.map(t=>t.e).filter(Boolean).sort();
+return {num:done?'✓':String(i+1),name:m.name,pct:pc,count:mt.filter(t=>t.st===2).length+' of '+mt.length+' done',due:ds.length?fmt(ds[ds.length-1]):'no date',subs:m.subs.map(x=>x.name).join(' · '),hasNext:i<p.ms.length-1,
+line:done?'#1f9d6b':'#e2e2e2',bg:done?'#1f9d6b':'#fff',fg:done?'#fff':'#111',bd:done?'#1f9d6b':(pc>0?'#2f5bea':'#d0d3da'),sel:m.id===sel?'#111':'transparent',
+pick:()=>this.setState({sel:m.id,view:s.view==='journey'?'journey':'list'})};});
+const dates=all.flatMap(t=>[t.s,t.e]).concat(TODAY).filter(Boolean).sort(), d0=new Date(dates[0]+'T00:00:00Z'), d1=new Date(dates[dates.length-1]+'T00:00:00Z');
+const g0=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),1)).toISOString().slice(0,10), g1=new Date(Date.UTC(d1.getUTCFullYear(),d1.getUTCMonth()+1,1)).toISOString().slice(0,10);
+const span=Math.max(1,(Date.parse(g1)-Date.parse(g0))/864e5);
+const pos=(x,y)=>x?({left:((Date.parse(x)-Date.parse(g0))/864e5/span*100)+'%',width:Math.max(1.2,((Date.parse(y||x)-Date.parse(x))/864e5+1)/span*100)+'%'}):({left:'0%',width:'0%'});
+const gantt=[];p.ms.forEach(m=>{const mt=msOf(m);if(!mt.length)return;const ss=mt.map(t=>t.s).filter(Boolean).sort(),ee=mt.map(t=>t.e).filter(Boolean).sort();gantt.push({n:m.name,w:700,col:'#EC008C',pad:0,bar:'#EC008C',dates:ss.length?fmt(ss[0])+' – '+fmt(ee[ee.length-1]):'no dates',...pos(ss[0],ee[ee.length-1])});mt.forEach(t=>gantt.push({n:t.n,w:400,col:'#111',pad:14,bar:BAR[t.st],dates:t.s?fmt(t.s)+' – '+fmt(t.e):'no dates',...pos(t.s,t.e)}));});
+const mons=[];for(let c=new Date(g0+'T00:00:00Z');c<new Date(g1+'T00:00:00Z');){const nx=new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth()+1,1));mons.push({left:((c-Date.parse(g0))/864e5/span*100)+'%',width:((nx-c)/864e5/span*100)+'%',label:c.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+((mons.length===0||c.getUTCMonth()===0)?' '+c.getUTCFullYear():'')});c=nx;}
+const todayLeft=((Date.parse(TODAY)-Date.parse(g0))/864e5/span*100)+'%';
+const csv=()=>{const q=(v)=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const sn=(id)=>{for(const m of p.ms){const x=m.subs.find(y=>y.id===id);if(x)return x.name;}return '';};const head=['Milestone','Sub-milestone','Task','Start','Deadline','Status','Assigned to','Depends on','Notes'];const body=p.ms.flatMap(m=>p.tasks.filter(t=>t.ms===m.id).map(t=>[m.name,sn(t.sub),t.n,t.s,t.e,ST[t.st],t.who,t.dep,t.notes]));return '\ufeff'+[head].concat(body).map(r=>r.map(q).join(',')).join('\r\n');};
+const download=()=>{const fn=((p.name+' project plan').replace(/[^\w\- ]+/g,'').trim()||'project plan')+'.csv';const no=()=>this.setState({toast:'Download is not available in this view.'});try{window.claude.use('downloads').then(d=>{if(!d){no();return;}return d.save({filename:fn,data:csv()}).then(()=>this.setState({toast:'Plan downloaded.'}));}).catch(e=>e&&e.code==='declined'?this.setState({toast:'Download cancelled.'}):no());}catch(e){no();}};
+const kind=s.kind, f=s.f, floc=f.loc||first;
+const sf=(k)=>(e)=>{const nf={...s.f};nf[k]=e.target.value;this.setState({f:nf});};
+const tidy=(t)=>(t||'').split('\n').map(l=>l.replace(/\s+/g,' ').trim().replace(/\bi\b/g,'I').split(/(?<=[.!?])\s+/).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ').replace(/([^.!?:])$/,'$1.')).filter(Boolean).join('\n');
+const NOTE='Basic clean-up applied: capitals, spacing, punctuation. Full AI rewriting needs a live connection, which this page cannot make yet.';
+const fd=s.fd, br=s.brand, CATS=['Observation','Interview / FGD','Challenge','Recommendation','Follow-up'];
+const secs=[['Key observations','Observation'],['Interviews and discussions','Interview / FGD'],['Challenges','Challenge'],['Recommendations','Recommendation'],['Next steps','Follow-up']].map(c=>({h:c[0],items:s.drafts.filter(d=>d.cat===c[1]).map(d=>({t:tidy(d.text),m:d.loc}))})).filter(x=>x.items.length);
+const setD=(id,fn)=>this.setState({drafts:s.drafts.map(d=>d.id===id?fn({...d}):d)});
+const setB=(k)=>(e)=>this.setState({brand:{...s.brand,[k]:e.target.value}});
+const bt=all.filter(t=>!t.late), lt=all.filter(t=>t.late), wsum=(x)=>x.reduce((a,t)=>a+wt(t),0);
+const growth=wsum(bt)?Math.round(wsum(lt)/wsum(bt)*100):0;
+const PS=['To email','Sent','Replied','Follow up'],PB=['#f1f2f4','#e6edff','#e2f5ec','#fff1e0'],PF=['#444','#1c3fb0','#126a47','#8a4b00'],IS=['Idea','Validating','Building','Launched'];
+const mut=(k,i,m)=>{const x=JSON.parse(JSON.stringify(s[k]));x[i].st=(x[i].st+1)%m;this.setState({[k]:x});};
+return {
+accent:this.props.accent??'#EC008C',workBg:ws==='work'?'#fff':'transparent',persBg:ws==='personal'?'#fff':'transparent',
+goWork:()=>this.setState({ws:'work',pi:0,view:'journey',sel:''}),goPers:()=>this.setState({ws:'personal',pi:0,view:'journey',sel:''}),
+projects:list.map((q,i)=>({name:q.name,pct:avg(q.tasks),bg:i===pi?'#f4f4f5':'#fff',pick:()=>this.setState({pi:i,sel:'',open:''})})),
+showLockBtn:ws==='personal'&&!s.locked,lockNow:()=>this.setState({locked:true,pw:''}),
+wsLabel:ws==='work'?'Work · shared workspace':'Personal · private workspace',pname:hidden?'Private project':p.name,
+tabs:tabs.map(t=>({label:t[1],fg:s.view===t[0]?'#111':'#6b6b6b',line:s.view===t[0]?'#111':'transparent',pick:()=>this.setState({view:t[0]})})),
+blur:hidden?'blur(9px)':'none',pe:hidden?'none':'auto',locked:hidden,
+isJourney:s.view==='journey',isField:s.view==='field'&&ws==='work',isList:s.view==='journey'||s.view==='list',isGantt:s.view==='gantt',isDeliv:s.view==='deliv',isTracker:s.view==='tracker'&&ws==='personal',
+journey,jw:p.ms.length*150,pie:'conic-gradient(#1f9d6b 0 '+a+'%,#2f5bea '+a+'% '+b+'%,#d9dce3 '+b+'% 100%)',ppct:avg(all),
+legend:[{c:'#1f9d6b',t:cnt[2]+' done'},{c:'#2f5bea',t:cnt[1]+' in progress'},{c:'#d9dce3',t:cnt[0]+' to do'},{c:'#b42318',t:overdue+' overdue'}],
+rows,doneCount:cnt[2],total:all.length,overdue,filtered:s.view==='list'&&false,showAll:()=>{},
+kind,setKind:(e)=>this.setState({kind:e.target.value}),f,needLoc:kind!=='ms',isTaskKind:kind==='task',formOpts:locOpts(kind==='task'),
+setTitle:sf('title'),setLoc:sf('loc'),setFs:sf('s'),setFe:sf('e'),setFwho:sf('who'),
+add:()=>{const ti=f.title.trim();if(!ti)return;const id=s.nid+1;
+upd(q=>{if(kind==='ms')q.ms.push({id:'m'+id,name:ti,notes:f.notes||'',subs:[]});
+else if(kind==='sub'){const m=q.ms.find(x=>x.id===floc.split('s')[0]);if(m)m.subs.push({id:m.id+'s'+id,name:ti,notes:f.notes||''});}
+else{const r=parse(floc);q.tasks.push({id:'t'+id,ms:r.ms,sub:r.sub,n:ti,s:f.s,e:f.e,who:f.who,dep:'',notes:f.notes||'',st:0});}});
+this.setState({nid:id,f:{title:'',loc:f.loc,s:'',e:'',who:'',notes:''}});},
+fnotes:f.notes||'',setFnotes:sf('notes'),polishF:()=>this.setState({f:{...s.f,notes:tidy(s.f.notes)},toast:NOTE}),
+toast:s.toast,pdesc:p.desc||'',basePct:avg(bt),
+baseLine:p.base?('Baseline locked on '+fmt(p.base)+'. Progress is tracked against it.'):'Baseline not locked. Lock it once your initial plan is ready. Anything added later is then tracked as a scope change.',
+scopeLine:lt.length?(lt.length+' task'+(lt.length>1?'s':'')+' added since baseline (+'+growth+'% effort)'):'No scope added since baseline.',
+added:lt.slice(-3).map(t=>({t:t.n+' · '+fmt(t.addedOn)})),baseBtn:p.base?'Re-baseline (approve scope change)':'Lock baseline',
+lockBase:()=>{upd(q=>{q.base=TODAY;q.tasks.forEach(t=>{t.late=false;});});this.setState({toast:'Baseline locked. New tasks will now count as added scope.'});},np:s.np,npf:s.npf,toggleNp:()=>this.setState({np:!s.np}),
+setNpName:(e)=>this.setState({npf:{...s.npf,name:e.target.value}}),setNpDesc:(e)=>this.setState({npf:{...s.npf,desc:e.target.value}}),polishNp:()=>this.setState({npf:{...s.npf,desc:tidy(s.npf.desc)},toast:NOTE}),
+createProject:()=>{const nm=s.npf.name.trim();if(!nm)return;const d=JSON.parse(JSON.stringify(s.data));const base=ws==='work'?['Concept note development','Literature review','Field visit','Document making','Review & approval','Handover & closure']:['Plan','Do','Review'];d[ws].push({name:nm,desc:tidy(s.npf.desc),ms:base.map((n,i)=>({id:'m'+i,name:n,notes:'',subs:n==='Field visit'?[{id:'m'+i+'s0',name:'Field note',notes:''},{id:'m'+i+'s1',name:'Visit report',notes:''}]:[]})),tasks:[],deliv:[]});this.setState({data:d,pi:d[ws].length-1,np:false,npf:{name:'',desc:''},view:'journey',sel:''});},
+fd,cats:CATS.map(c=>({v:c})),nDrafts:s.drafts.length,brand:br,brandColor:br.color,rep:s.rep,secs,today:fmt(TODAY),
+setFdCat:(e)=>this.setState({fd:{...fd,cat:e.target.value}}),setFdLoc:(e)=>this.setState({fd:{...fd,loc:e.target.value}}),setFdText:(e)=>this.setState({fd:{...fd,text:e.target.value}}),
+polishFd:()=>this.setState({fd:{...fd,text:tidy(fd.text)},toast:NOTE}),
+addDraft:()=>{if(!fd.text.trim())return;this.setState({drafts:[...s.drafts,{id:'d'+(s.nid+1),cat:fd.cat,loc:fd.loc,text:fd.text}],nid:s.nid+1,fd:{...fd,text:''},toast:'Saved as draft.'});},
+drafts:s.drafts.map(d=>({cat:d.cat,loc:d.loc||'no place',text:d.text,polish:()=>setD(d.id,x=>{x.text=tidy(x.text);return x;}),del:()=>this.setState({drafts:s.drafts.filter(y=>y.id!==d.id)})})),
+setOrg:setB('org'),setBTitle:setB('title'),setColor:setB('color'),setPurpose:setB('purpose'),
+gen:()=>this.setState({rep:true,toast:'Report generated from '+s.drafts.length+' draft points.'}),printIt:()=>{try{window.print();}catch(e){}},
+summary:(tidy(br.purpose)+'\nThis report brings together '+s.drafts.length+' points recorded during the field visit for '+p.name+', grouped by theme.').trim(),
+gantt,mons,todayLeft,download,gStart:fmt(g0),gEnd:fmt(g1),
+delivs:p.deliv.map((d,i)=>({n:d.n,link:d.link,mark:d.done?'●':'○',fg:d.done?'#126a47':'#6b6b6b',toggle:()=>upd(q=>{q.deliv[i].done=!q.deliv[i].done;}),setLink:(e)=>upd(q=>{q.deliv[i].link=e.target.value;})})),
+profs:s.profs.map((x,i)=>({n:x.n,u:x.u,due:x.due,label:PS[x.st],bg:PB[x.st],fg:PF[x.st],cycle:()=>mut('profs',i,4)})),
+inis:s.inis.map((x,i)=>({n:x.n,label:IS[x.st],cycle:()=>mut('inis',i,4)})),
+pw:s.pw,setPw:(e)=>this.setState({pw:e.target.value}),pwMsg:s.pwMsg,
+unlock:()=>s.pw==='1234'?this.setState({locked:false,pw:'',pwMsg:''}):this.setState({pwMsg:'Wrong passcode. Demo: 1234'}),
+aiOpen:s.aiOpen,toggleAi:()=>this.setState({aiOpen:!s.aiOpen}),apiKey:s.apiKey,setKey:(e)=>this.setState({apiKey:e.target.value}),
+keyNote:s.apiKey?'API key entered for this page session.':'Paste your DeepSeek API key to start chatting.',
+aiInput:s.aiInput,setAiInput:(e)=>this.setState({aiInput:e.target.value}),aiMessages:s.aiMessages.map(m=>({role:m.role,label:m.label,content:m.content,bg:m.bg})),aiLoading:s.aiLoading,aiError:s.aiError,sendAi:()=>this.sendAi(),
+aiActions:(ws==='work'?['Draft a concept note outline','Summarise the project status','Draft a field visit report','List delayed tasks and next steps']:['Draft a blog outline','Write an email to a professor','Plan follow-up reminders','Score a startup idea']).map(label=>({label,ask:()=>this.sendAi(label)}))
 };
-
-let editingTaskId = null;
-let editingWebhookProjectId = null;
-
-// ===== DOM REFS =====
-const projectListEl = document.getElementById('projectList');
-const currentProjectTitle = document.getElementById('currentProjectTitle');
-const taskListEl = document.getElementById('taskList');
-const statTotal = document.getElementById('statTotal');
-const statPending = document.getElementById('statPending');
-const statCompleted = document.getElementById('statCompleted');
-const taskCountBadge = document.getElementById('taskCountBadge');
-
-const newProjectInput = document.getElementById('newProjectInput');
-const addProjectBtn = document.getElementById('addProjectBtn');
-const deleteProjectBtn = document.getElementById('deleteProjectBtn');
-
-const taskTitleInput = document.getElementById('taskTitleInput');
-const taskStartInput = document.getElementById('taskStartInput');
-const taskDueInput = document.getElementById('taskDueInput');
-const taskPrioritySelect = document.getElementById('taskPrioritySelect');
-const taskTagSelect = document.getElementById('taskTagSelect');
-const taskNotesInput = document.getElementById('taskNotesInput');
-const addTaskBtn = document.getElementById('addTaskBtn');
-const addTaskForm = document.getElementById('addTaskForm');
-const addTaskToggle = document.getElementById('addTaskToggle');
-
-const searchInput = document.getElementById('searchInput');
-const filterPriority = document.getElementById('filterPriority');
-const filterStatus = document.getElementById('filterStatus');
-const filterTag = document.getElementById('filterTag');
-const sortTasks = document.getElementById('sortTasks');
-
-const themeToggle = document.getElementById('themeToggle');
-const editProjectBtn = document.getElementById('editProjectBtn');
-const projectNameModal = document.getElementById('projectNameModal');
-const projectNameInput = document.getElementById('projectNameInput');
-const projectNameSaveBtn = document.getElementById('projectNameSaveBtn');
-const projectNameCancelBtn = document.getElementById('projectNameCancelBtn');
-const myCalendarBtn = document.getElementById('myCalendarBtn');
-const activityBtn = document.getElementById('activityBtn');
-const activityModal = document.getElementById('activityModal');
-const activityCloseBtn = document.getElementById('activityCloseBtn');
-const activityList = document.getElementById('activityList');
-const calendarModal = document.getElementById('calendarModal');
-const calendarCloseBtn = document.getElementById('calendarCloseBtn');
-const weeklyTasksBtn = document.getElementById('weeklyTasksBtn');
-const overdueTasksBtn = document.getElementById('overdueTasksBtn');
-const todayTasksBtn = document.getElementById('todayTasksBtn');
-const doneTodayBtn = document.getElementById('doneTodayBtn');
-const worklistModal = document.getElementById('worklistModal');
-const worklistCloseBtn = document.getElementById('worklistCloseBtn');
-const worklistTitle = document.getElementById('worklistTitle');
-const worklistContent = document.getElementById('worklistContent');
-const sendWorklistBtn = document.getElementById('sendWorklistBtn');
-const worklistWebhookBtn = document.getElementById('worklistWebhookBtn');
-let currentWorklistMode = 'week';
-
-const modalOverlay = document.getElementById('notesModal');
-const modalNotesText = document.getElementById('modalNotesText');
-const modalTaskTitle = document.getElementById('modalTaskTitle');
-const modalTaskStart = document.getElementById('modalTaskStart');
-const modalTaskDue = document.getElementById('modalTaskDue');
-const modalTaskPriority = document.getElementById('modalTaskPriority');
-const modalTaskStatus = document.getElementById('modalTaskStatus');
-const modalSaveBtn = document.getElementById('modalSaveBtn');
-const modalCancelBtn = document.getElementById('modalCancelBtn');
-
-const webhookModal = document.getElementById('webhookModal');
-const webhookInput = document.getElementById('webhookInput');
-const webhookSaveBtn = document.getElementById('webhookSaveBtn');
-const webhookCancelBtn = document.getElementById('webhookCancelBtn');
-const webhookProjectName = document.getElementById('webhookProjectName');
-
-const projectWebhookBtn = document.getElementById('projectWebhookBtn');
-
-// ===== STORAGE =====
-function loadData() {
-    const stored = localStorage.getItem('projectDashboardData');
-    if (stored) {
-        try {
-            const parsed = JSON.parse(stored);
-            for (const pid in parsed.projects) {
-                for (const task of parsed.projects[pid].tasks) {
-                    if (!task.subtasks) task.subtasks = [];
-                }
-                if (!parsed.projects[pid].webhook) parsed.projects[pid].webhook = '';
-            }
-            data = parsed;
-            if (!data.worklistWebhook) data.worklistWebhook = '';
-            if (!Array.isArray(data.activity)) data.activity = [];
-        } catch(e) { resetDefaultData(); }
-    } else {
-        resetDefaultData();
-    }
-    const theme = localStorage.getItem('projectDashboardTheme') || 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    themeToggle.innerHTML = theme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
 }
-
-function resetDefaultData() {
-    const p1 = { id: 'p1', name: 'Work Projects', webhook: '', tasks: [
-        { id: 't1', title: 'Complete Q3 report', due: '2026-08-25', priority: 'high', tag: 'work', notes: 'Need to review with team', completed: false, subtasks: [
-            { id: 'st1', text: 'Gather data from finance', done: false },
-            { id: 'st2', text: 'Create presentation', done: false }
-        ]}
-    ]};
-    const p2 = { id: 'p2', name: 'Personal Projects', webhook: '', tasks: [
-        { id: 't2', title: 'Plan weekend trip', due: '2026-08-30', priority: 'low', tag: 'personal', notes: 'Check flight prices', completed: false, subtasks: [] }
-    ]};
-    data.projects = { p1, p2 };
-    data.currentProjectId = 'p1';
-    data.nextId = 100;
-    data.activity = [];
-    saveData();
 }
-
-function saveData() {
-    localStorage.setItem('projectDashboardData', JSON.stringify(data));
-}
-
-function logActivity(message) {
-    if (!Array.isArray(data.activity)) data.activity = [];
-    data.activity.unshift({ message, timestamp: new Date().toISOString() });
-    data.activity = data.activity.slice(0, 100);
-}
-
-// ===== HELPERS =====
-function generateId() { return 'id_' + (data.nextId++); }
-function getCurrentProject() {
-    if (!data.currentProjectId) return null;
-    return data.projects[data.currentProjectId] || null;
-}
-function getTasks() {
-    const proj = getCurrentProject();
-    return proj ? proj.tasks : [];
-}
-function escapeHtml(text) {
-    if (!text) return '';
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-function parseCsv(text) {
-    const rows = [];
-    let row = [];
-    let cell = '';
-    let quoted = false;
-    for (let index = 0; index < text.length; index += 1) {
-        const character = text[index];
-        if (character === '"') {
-            if (quoted && text[index + 1] === '"') { cell += '"'; index += 1; }
-            else quoted = !quoted;
-        } else if (character === ',' && !quoted) {
-            row.push(cell.trim()); cell = '';
-        } else if ((character === '\n' || character === '\r') && !quoted) {
-            if (character === '\r' && text[index + 1] === '\n') index += 1;
-            row.push(cell.trim());
-            if (row.some(value => value)) rows.push(row);
-            row = []; cell = '';
-        } else cell += character;
-    }
-    if (cell || row.length) { row.push(cell.trim()); if (row.some(value => value)) rows.push(row); }
-    if (rows.length < 2) return [];
-    const headers = rows.shift().map(header => header.toLowerCase().replace(/[\s_-]+/g, ''));
-    return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] || ''])));
-}
-
-function trackerDate(value) {
-    const match = value.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[,.]?\s+(\d{2,4})$/);
-    if (!match) return '';
-    const year = match[3].length === 2 ? `20${match[3]}` : match[3];
-    const date = new Date(`${match[2]} ${match[1]}, ${year}`);
-    return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
-}
-
-function importTrackerCsv(text, replaceExisting = false) {
-    const rows = parseCsv(text);
-    const projects = {};
-    let currentProject = null;
-    rows.forEach(row => {
-        const values = Object.values(row);
-        const firstValue = (values[0] || '').replace(/\s+/g, ' ').trim();
-        const projectMatch = firstValue.match(/^Task\s+([1-4]):\s*(.*)$/i);
-        if (projectMatch) {
-            const id = `tracker-task-${projectMatch[1]}`;
-            currentProject = { id, name: firstValue, webhook: '', tasks: [] };
-            projects[id] = currentProject;
-            return;
-        }
-        if (!currentProject) return;
-        const title = (values[1] || '').replace(/\s+/g, ' ').trim();
-        if (!title || title === 'Task Details') return;
-        const progress = (values[3] || '').trim();
-        const due = trackerDate(values[2] || '');
-        currentProject.tasks.push({
-            id: generateId(),
-            title,
-            due,
-            priority: progress === '🔴' ? 'high' : progress === '🟢' ? 'low' : 'medium',
-            tag: 'work',
-            notes: values.find((value, index) => index > 3 && value && !/^(January|February|March|April|May|June|July|August|September|October|November|December)$/i.test(value)) || '',
-            progress,
-            progressPercent: progress === '🟢' ? 100 : progress === '🟡' ? 50 : 0,
-            completed: progress === '🟢',
-            subtasks: []
-        });
-    });
-    const importedProjects = Object.values(projects).filter(project => project.tasks.length);
-    if (!importedProjects.length) throw new Error('No Task 1-4 sections were found');
-    if (replaceExisting) data.projects = {};
-    importedProjects.forEach(project => { data.projects[project.id] = project; });
-    data.currentProjectId = importedProjects[0].id;
-    saveData();
-    render();
-    showToast(`${importedProjects.length} projects loaded from previous work`, 'success');
-}
-
-async function loadPreviousWork(replaceExisting = false) {
-    try {
-        const response = await fetch('/assets/photos/Task%20Tracker_%20IDP%20graduation%20Criteria%20-%20Master%20Tracker.csv');
-        if (!response.ok) throw new Error('The saved work file could not be loaded');
-        importTrackerCsv(await response.text(), replaceExisting);
-    } catch (error) {
-        showToast(`Error loading previous work: ${error.message}`, 'error');
-    }
-}
-
-function importCsv(text) {
-    const rows = parseCsv(text);
-    if (!rows.length) throw new Error('CSV must include a header row and at least one data row');
-    const getValue = (row, names) => names.map(name => row[name]).find(value => value !== undefined && value !== '') || '';
-    let importedTasks = 0;
-    rows.forEach(row => {
-        const projectName = getValue(row, ['project', 'projectname', 'category']) || 'Imported Work';
-        const projectId = Object.keys(data.projects).find(id => data.projects[id].name.toLowerCase() === projectName.toLowerCase()) || generateId();
-        if (!data.projects[projectId]) data.projects[projectId] = { id: projectId, name: projectName, webhook: '', tasks: [] };
-        const title = getValue(row, ['task', 'title', 'taskname', 'name']);
-        if (!title) return;
-        const status = getValue(row, ['status', 'completed', 'done']).toLowerCase();
-        data.projects[projectId].tasks.push({
-            id: generateId(),
-            title,
-            due: getValue(row, ['due', 'duedate', 'date', 'deadline']),
-            priority: getValue(row, ['priority', 'importance']).toLowerCase() || 'medium',
-            tag: getValue(row, ['tag', 'type']).toLowerCase() || 'work',
-            notes: getValue(row, ['notes', 'description', 'details']),
-            completed: ['true', 'yes', 'done', 'completed', '1'].includes(status),
-            subtasks: []
-        });
-        importedTasks += 1;
-    });
-    if (!importedTasks) throw new Error('No task/title column with task data was found');
-    data.currentProjectId = data.currentProjectId || Object.keys(data.projects)[0];
-    saveData();
-    render();
-    showToast(`${importedTasks} task${importedTasks === 1 ? '' : 's'} imported from CSV`, 'success');
-}
-function formatDate(dateStr) {
-    if (!dateStr) return '';
-    const d = new Date(dateStr + 'T00:00:00');
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-function isOverdue(dateStr) {
-    if (!dateStr) return false;
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    const due = new Date(dateStr + 'T00:00:00');
-    return due < today;
-}
-
-function showToast(message, type = 'info') {
-    const container = document.getElementById('toastContainer');
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle', warning: 'fa-exclamation-triangle' };
-    toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${message}`;
-    container.appendChild(toast);
-    setTimeout(() => { toast.remove(); }, 4000);
-}
-
-// ===== SHOULD NOTIFY? =====
-function shouldNotify(task) {
-    // Only notify for WORK or URGENT tasks
-    return task.tag === 'work' || task.tag === 'urgent';
-}
-
-// ===== SEND TO WEBHOOK =====
-function sendToWebhook(projectId, message) {
-    const project = data.projects[projectId];
-    const webhook = projectId === 'worklist' ? data.worklistWebhook : project?.webhook;
-    const destinationName = projectId === 'worklist' ? 'worklist webhook' : `${project.name} webhook`;
-    if (!webhook) {
-        return false;
-    }
-    
-    const payload = { text: message };
-    fetch(webhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    })
-    .then(res => {
-        if (res.ok) {
-            showToast('✅ Sent to ' + destinationName + '!', 'success');
-        } else {
-            showToast('❌ Failed to send to ' + destinationName, 'error');
-        }
-    })
-    .catch(err => {
-        showToast('❌ Network error: ' + err.message, 'error');
-    });
-    return true;
-}
-
-// ===== NOTIFICATION FUNCTIONS =====
-function notifyTaskAdded(task) {
-    if (!shouldNotify(task)) {
-        showToast('📝 Personal task added (no notification sent)', 'info');
-        return;
-    }
-    const proj = getCurrentProject();
-    if (!proj || !proj.webhook) {
-        showToast('⚠️ No webhook configured for this project', 'warning');
-        return;
-    }
-    const message = `📌 *New Task Added*\n` +
-        `Project: ${proj.name}\n` +
-        `Task: ${task.title}\n` +
-        `Priority: ${task.priority.toUpperCase()}\n` +
-        (task.due ? `Due: ${formatDate(task.due)}\n` : '') +
-        (task.notes ? `Notes: ${task.notes}` : '');
-    sendToWebhook(proj.id, message);
-}
-
-function notifyTaskCompleted(task) {
-    if (!shouldNotify(task)) return;
-    const proj = getCurrentProject();
-    if (!proj || !proj.webhook) return;
-    const message = `✅ *Task Completed*\n` +
-        `Project: ${proj.name}\n` +
-        `Task: ${task.title}`;
-    sendToWebhook(proj.id, message);
-}
-
-function notifySubtaskAdded(task, subtask) {
-    if (!shouldNotify(task)) return;
-    const proj = getCurrentProject();
-    if (!proj || !proj.webhook) return;
-    const message = `📌 *Subtask Added*\n` +
-        `Project: ${proj.name}\n` +
-        `Task: ${task.title}\n` +
-        `Subtask: ${subtask.text}`;
-    sendToWebhook(proj.id, message);
-}
-
-function notifySubtaskCompleted(task, subtask) {
-    if (!shouldNotify(task)) return;
-    const proj = getCurrentProject();
-    if (!proj || !proj.webhook) return;
-    const message = `✅ *Subtask Completed*\n` +
-        `Project: ${proj.name}\n` +
-        `Task: ${task.title}\n` +
-        `Subtask: ${subtask.text}`;
-    sendToWebhook(proj.id, message);
-}
-
-function notifyTaskDeleted(task) {
-    if (!shouldNotify(task)) return;
-    const proj = getCurrentProject();
-    if (!proj || !proj.webhook) return;
-    const message = `🗑️ *Task Deleted*\n` +
-        `Project: ${proj.name}\n` +
-        `Task: ${task.title}`;
-    sendToWebhook(proj.id, message);
-}
-
-// ===== RENDER =====
-function render() {
-    renderProjects();
-    renderWorklist(currentWorklistMode);
-    renderActivity();
-    renderTasks();
-    renderGantt();
-    renderYearCalendar();
-    renderStats();
-    renderProjectTitle();
-}
-
-function renderActivity() {
-    if (!data.activity?.length) {
-        activityList.innerHTML = '<div class="empty-state">No activity recorded yet.</div>';
-        return;
-    }
-    activityList.innerHTML = data.activity.map(entry => `<div class="weekly-task"><span class="project-color-dot"></span><span>${escapeHtml(entry.message)}<span class="task-project">${new Date(entry.timestamp).toLocaleString()}</span></span></div>`).join('');
-}
-
-function renderWorklist(mode) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const weekStart = new Date(today);
-    weekStart.setDate(today.getDate() - today.getDay());
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekStart.getDate() + 7);
-    const titles = { week: 'This week\'s work', overdue: 'Crossed deadline tasks', today: 'Today\'s worklist', done: 'What I have done today' };
-    const icons = { week: 'fa-calendar-check', overdue: 'fa-triangle-exclamation', today: 'fa-sun', done: 'fa-check-double' };
-    worklistTitle.innerHTML = `<i class="far ${icons[mode] || icons.week}"></i> ${titles[mode] || titles.week}`;
-    const matches = [];
-    Object.entries(data.projects).forEach(([projectId, project]) => project.tasks.forEach(task => {
-        const due = task.due ? new Date(`${task.due}T00:00:00`) : null;
-        const completedToday = task.completed && task.completedAt && task.completedAt.slice(0, 10) === today.toISOString().slice(0, 10);
-        const subtaskDoneToday = (task.subtasks || []).some(subtask => subtask.done && subtask.doneAt && subtask.doneAt.slice(0, 10) === today.toISOString().slice(0, 10));
-        const include = mode === 'done' ? completedToday || subtaskDoneToday : mode === 'overdue' ? !task.completed && due && due < today : mode === 'today' ? !task.completed && due && due.getTime() === today.getTime() : !task.completed && due && due >= weekStart && due < weekEnd;
-        if (include) matches.push({ task, projectId, projectName: project.name });
-    }));
-    if (!matches.length) { worklistContent.innerHTML = '<div class="empty-state">No matching work.</div>'; return; }
-    worklistContent.innerHTML = matches.map(({ task, projectId, projectName }) => `<div class="weekly-task${task.completed ? ' is-complete' : ''}"><input class="weekly-check" type="checkbox" data-project-id="${projectId}" data-task-id="${task.id}" ${task.completed ? 'checked' : ''}><span class="project-color-dot"></span><span>${escapeHtml(task.title)}<span class="task-project">${escapeHtml(projectName)}${task.due ? ` · ${formatDate(task.due)}` : ''}</span><span class="weekly-subtasks">${(task.subtasks || []).map(subtask => `<label class="weekly-subtask${subtask.done ? ' done' : ''}"><input class="weekly-subtask-check" type="checkbox" data-project-id="${projectId}" data-task-id="${task.id}" data-subtask-id="${subtask.id}" ${subtask.done ? 'checked' : ''}>${escapeHtml(subtask.text)}</label>`).join('')}</span></span><span class="task-priority priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span></div>`).join('');
-    worklistContent.querySelectorAll('.weekly-check').forEach(input => input.addEventListener('change', () => toggleTaskForProject(input.dataset.projectId, input.dataset.taskId)));
-    worklistContent.querySelectorAll('.weekly-subtask-check').forEach(input => input.addEventListener('change', () => toggleSubtaskForProject(input.dataset.projectId, input.dataset.taskId, input.dataset.subtaskId)));
-}
-
-function openWorklist(mode) {
-    currentWorklistMode = mode;
-    renderWorklist(mode);
-    worklistModal.classList.add('open');
-}
-
-function renderProjects() {
-    const ids = Object.keys(data.projects);
-    if (ids.length === 0) {
-        projectListEl.innerHTML = `<div style="color:var(--text-muted);font-size:0.9rem;padding:12px;">No projects. Create one!</div>`;
-        return;
-    }
-    let html = '';
-    const projectColors = ['#2563eb', '#db2777', '#16a34a', '#ea580c', '#7c3aed', '#0891b2'];
-    for (const [projectIndex, pid] of ids.entries()) {
-        const p = data.projects[pid];
-        const count = p.tasks.filter(t => !t.completed).length;
-        const completion = p.tasks.length ? Math.round(p.tasks.reduce((total, task) => total + (task.progressPercent ?? (task.completed ? 100 : 0)), 0) / p.tasks.length) : 0;
-        const active = pid === data.currentProjectId ? 'active' : '';
-        const hasWebhook = p.webhook && p.webhook.length > 0;
-        const webhookStatus = hasWebhook ? 'configured' : 'not-configured';
-        const webhookLabel = hasWebhook ? '🔗 Connected' : '🔌 No webhook';
-        
-        html += `
-                <div class="project-item ${active}" data-id="${pid}">
-                <span class="project-name">
-                    <span class="project-color-dot" style="--project-color:${projectColors[projectIndex % projectColors.length]}" title="Calendar color"></span>
-                    <i class="fas fa-folder"></i> 
-                    ${escapeHtml(p.name)}
-                    <span class="project-webhook-status ${webhookStatus}">${webhookLabel}</span>
-                </span>
-                <span class="project-count">${count}</span>
-                <button class="project-delete-btn" data-id="${pid}" title="Delete project"><i class="fas fa-times"></i></button>
-                <div class="project-progress" title="${completion}% complete"><div class="project-progress-bar" style="width:${completion}%"></div></div>
-                <span class="project-progress-label">${completion}%</span>
-            </div>
-        `;
-    }
-    projectListEl.innerHTML = html;
-
-    document.querySelectorAll('.project-item').forEach(el => {
-        el.addEventListener('click', function(e) {
-            if (e.target.closest('.project-delete-btn')) return;
-            const id = this.dataset.id;
-            data.currentProjectId = id;
-            saveData();
-            render();
-        });
-    });
-
-    document.querySelectorAll('.project-delete-btn').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const id = this.dataset.id;
-            if (!confirm('Delete this project and all its tasks?')) return;
-            delete data.projects[id];
-            if (data.currentProjectId === id) {
-                const keys = Object.keys(data.projects);
-                data.currentProjectId = keys.length > 0 ? keys[0] : null;
-            }
-            saveData();
-            render();
-            showToast('Project deleted', 'info');
-        });
-    });
-
-}
-
-function renderWeeklyTodo() {
-    const container = document.getElementById('weeklyTodoList');
-    const today = new Date();
-    const pending = [];
-    Object.entries(data.projects).forEach(([projectId, project], projectIndex) => project.tasks.forEach(task => {
-        if (!task.completed && task.due) {
-            const due = new Date(`${task.due}T00:00:00`);
-            if (due >= new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)) pending.push({ ...task, projectId, projectName: project.name, projectColor: ['#2563eb', '#db2777', '#16a34a', '#ea580c', '#7c3aed', '#0891b2'][projectIndex % 6] });
-        }
-    }));
-    pending.sort((a, b) => a.due.localeCompare(b.due));
-    if (!pending.length) {
-        container.innerHTML = '<span style="font-size:0.72rem;color:var(--text-muted);">No pending deadlines this week.</span>';
-        return;
-    }
-    const groups = {};
-    pending.forEach(task => {
-        const due = new Date(`${task.due}T00:00:00`);
-        const weekStart = new Date(due);
-        weekStart.setDate(due.getDate() - due.getDay());
-        const label = `Week of ${formatDate(weekStart.toISOString().slice(0, 10))}`;
-        (groups[label] ||= []).push(task);
-    });
-    container.innerHTML = Object.entries(groups).map(([label, tasks]) => `<div class="week-group"><div class="week-label">${label}</div>${tasks.map(task => `<div class="weekly-task${task.completed ? ' is-complete' : ''}"><input class="weekly-check" type="checkbox" data-project-id="${task.projectId}" data-task-id="${task.id}" ${task.completed ? 'checked' : ''}><span class="project-color-dot" style="--project-color:${task.projectColor}"></span><span>${escapeHtml(task.title)}<span class="task-project">${escapeHtml(task.projectName)} · ${formatDate(task.due)}</span><span class="weekly-subtasks">${(task.subtasks || []).map(subtask => `<label class="weekly-subtask${subtask.done ? ' done' : ''}"><input class="weekly-subtask-check" type="checkbox" data-project-id="${task.projectId}" data-task-id="${task.id}" data-subtask-id="${subtask.id}" ${subtask.done ? 'checked' : ''}>${escapeHtml(subtask.text)}</label>`).join('')}</span></span><span class="task-priority priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span></div>`).join('')}</div>`).join('');
-    container.querySelectorAll('.weekly-check').forEach(input => input.addEventListener('change', () => toggleTaskForProject(input.dataset.projectId, input.dataset.taskId)));
-    container.querySelectorAll('.weekly-subtask-check').forEach(input => input.addEventListener('change', () => toggleSubtaskForProject(input.dataset.projectId, input.dataset.taskId, input.dataset.subtaskId)));
-}
-
-function renderTasks() {
-    const tasks = getTasks();
-    const search = searchInput.value.toLowerCase();
-    const priorityFilter = filterPriority.value;
-    const statusFilter = filterStatus.value;
-    const tagFilter = filterTag.value;
-
-    let filtered = tasks.filter(t => {
-        const matchSearch = t.title.toLowerCase().includes(search) || (t.notes && t.notes.toLowerCase().includes(search));
-        const matchPriority = priorityFilter === 'all' || t.priority === priorityFilter;
-        const matchStatus = statusFilter === 'all' || (statusFilter === 'pending' ? !t.completed : t.completed);
-        const matchTag = tagFilter === 'all' || t.tag === tagFilter;
-        return matchSearch && matchPriority && matchStatus && matchTag;
-    });
-
-    const priorityOrder = { high: 0, medium: 1, low: 2 };
-    if (sortTasks.value === 'deadline') filtered.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
-    if (sortTasks.value === 'priority') filtered.sort((a, b) => (priorityOrder[a.priority] ?? 1) - (priorityOrder[b.priority] ?? 1));
-    if (sortTasks.value === 'status') filtered.sort((a, b) => Number(a.completed) - Number(b.completed));
-
-    taskCountBadge.textContent = `${filtered.length} tasks`;
-
-    if (filtered.length === 0) {
-        taskListEl.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-clipboard-list"></i>
-                ${tasks.length === 0 ? 'No tasks in this project. Add one above!' : 'No tasks match your filters.'}
-            </div>
-        `;
-        return;
-    }
-
-    let html = '';
-    for (const task of filtered) {
-        const checked = task.completed ? 'checked' : '';
-        const completedClass = task.completed ? 'completed' : '';
-        const priorityClass = `priority-${task.priority}`;
-        const overdue = isOverdue(task.due) && !task.completed;
-        const dueClass = overdue ? 'overdue' : '';
-        const notifyIcon = shouldNotify(task) ? '<span class="notification-badge work">🔔</span>' : '<span class="notification-badge personal">🔇</span>';
-
-        html += `
-            <div class="task-item ${completedClass} tag-${task.tag}" data-id="${task.id}" draggable="true">
-                <div class="task-row">
-                    <input type="checkbox" class="task-check" ${checked} />
-                    <div class="task-content">
-                        <span class="task-title-text">${escapeHtml(task.title)} ${notifyIcon}</span>
-                        ${task.notes ? `<span class="task-notes">${escapeHtml(task.notes)}</span>` : ''}
-                        <div class="task-meta">
-                            <span class="task-priority ${priorityClass}">${task.priority}</span>
-                            <span class="task-tag tag-${task.tag}">${task.tag}</span>
-                            ${task.progress ? `<span class="task-due">${escapeHtml(task.progress)}</span>` : ''}
-                            ${task.due ? `<span class="task-due ${dueClass}"><i class="far fa-calendar-alt"></i> ${formatDate(task.due)}${overdue ? ' ⚠️' : ''}</span>` : ''}
-                        </div>
-                        ${task.subtasks && task.subtasks.length > 0 ? `
-                            <div class="subtask-section">
-                                <div class="subtask-list">
-                                    ${task.subtasks.map(st => `
-                                        <div class="subtask-item" data-stid="${st.id}">
-                                            <input type="checkbox" ${st.done ? 'checked' : ''} class="subtask-check" />
-                                            <span class="subtask-text ${st.done ? 'done' : ''}">${escapeHtml(st.text)}</span>
-                                            <button class="subtask-delete"><i class="fas fa-times"></i></button>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                                <div class="subtask-input-group">
-                                    <input type="text" placeholder="Add subtask..." class="subtask-input" />
-                                    <button class="subtask-add-btn"><i class="fas fa-plus"></i></button>
-                                </div>
-                            </div>
-                        ` : `
-                            <div class="subtask-section">
-                                <div class="subtask-input-group">
-                                    <input type="text" placeholder="Add subtask..." class="subtask-input" />
-                                    <button class="subtask-add-btn"><i class="fas fa-plus"></i></button>
-                                </div>
-                            </div>
-                        `}
-                    </div>
-                    <div class="task-actions">
-                        <button class="send-btn" title="Send this task to Chat"><i class="fas fa-paper-plane"></i></button>
-                        <button class="notes-btn" title="Edit task"><i class="fas fa-pen"></i></button>
-                        <button class="delete-btn" title="Delete task"><i class="fas fa-trash"></i></button>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-    taskListEl.innerHTML = html;
-
-    // Event listeners for tasks
-    document.querySelectorAll('.task-check').forEach(cb => {
-        cb.addEventListener('change', function() {
-            const item = this.closest('.task-item');
-            const id = item.dataset.id;
-            toggleTask(id);
-        });
-    });
-
-    document.querySelectorAll('.delete-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const item = this.closest('.task-item');
-            const id = item.dataset.id;
-            if (!confirm('Delete this task?')) return;
-            deleteTask(id);
-        });
-    });
-
-    document.querySelectorAll('.notes-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const item = this.closest('.task-item');
-            const id = item.dataset.id;
-            openNotesModal(id);
-        });
-    });
-
-    document.querySelectorAll('.send-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const item = this.closest('.task-item');
-            const id = item.dataset.id;
-            sendSingleTask(id);
-        });
-    });
-
-    let draggedTaskId = null;
-    document.querySelectorAll('.task-item').forEach(el => {
-        el.addEventListener('dragstart', function(e) {
-            draggedTaskId = this.dataset.id;
-            this.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-        });
-        el.addEventListener('dragend', function() { this.classList.remove('dragging'); draggedTaskId = null; });
-        el.addEventListener('dragover', function(e) { e.preventDefault(); if (this.dataset.id !== draggedTaskId) this.classList.add('drag-over'); });
-        el.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
-        el.addEventListener('drop', function(e) {
-            e.preventDefault();
-            this.classList.remove('drag-over');
-            const project = getCurrentProject();
-            const visibleIds = Array.from(taskListEl.querySelectorAll('.task-item')).map(item => item.dataset.id);
-            const fromIndex = visibleIds.indexOf(draggedTaskId);
-            const toIndex = visibleIds.indexOf(this.dataset.id);
-            if (!project || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
-            const movedId = visibleIds.splice(fromIndex, 1)[0];
-            visibleIds.splice(toIndex, 0, movedId);
-            const taskMap = Object.fromEntries(project.tasks.map(task => [task.id, task]));
-            const reordered = [];
-            visibleIds.forEach(id => reordered.push(taskMap[id]));
-            project.tasks.forEach(task => { if (!visibleIds.includes(task.id)) reordered.push(task); });
-            project.tasks = reordered;
-            saveData();
-            render();
-        });
-    });
-
-    // Subtasks
-    document.querySelectorAll('.subtask-add-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const section = this.closest('.subtask-section');
-            const input = section.querySelector('.subtask-input');
-            const item = section.closest('.task-item');
-            const taskId = item.dataset.id;
-            addSubtask(taskId, input.value);
-        });
-    });
-
-    document.querySelectorAll('.subtask-input').forEach(input => {
-        input.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                const section = this.closest('.subtask-section');
-                const item = section.closest('.task-item');
-                const taskId = item.dataset.id;
-                addSubtask(taskId, this.value);
-            }
-        });
-    });
-
-    document.querySelectorAll('.subtask-check').forEach(cb => {
-        cb.addEventListener('change', function() {
-            const item = this.closest('.subtask-item');
-            const stid = item.dataset.stid;
-            const taskItem = item.closest('.task-item');
-            const taskId = taskItem.dataset.id;
-            toggleSubtask(taskId, stid);
-        });
-    });
-
-    document.querySelectorAll('.subtask-delete').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const item = this.closest('.subtask-item');
-            const stid = item.dataset.stid;
-            const taskItem = item.closest('.task-item');
-            const taskId = taskItem.dataset.id;
-            deleteSubtask(taskId, stid);
-        });
-    });
-}
-
-function renderGantt() {
-    const chart = document.getElementById('ganttChart');
-    const rangeLabel = document.getElementById('ganttRange');
-    const tasks = getTasks().filter(task => task.due);
-    if (!tasks.length) {
-        chart.innerHTML = '<div class="empty-state">Add due dates to tasks to see the project timeline.</div>';
-        rangeLabel.textContent = '';
-        return;
-    }
-    const dates = tasks.flatMap(task => [task.start || task.due, task.due].map(date => new Date(`${date}T00:00:00`)));
-    const start = new Date(Math.min(...dates));
-    const end = new Date(Math.max(...dates));
-    end.setDate(end.getDate() + 1);
-    const span = Math.max(1, Math.ceil((end - start) / 86400000));
-    const labels = Array.from({ length: Math.min(span, 8) }, (_, index) => {
-        const date = new Date(start);
-        date.setDate(start.getDate() + Math.round(index * (span - 1) / Math.max(1, Math.min(span, 8) - 1)));
-        return formatDate(date.toISOString().slice(0, 10));
-    });
-    rangeLabel.textContent = `${formatDate(start.toISOString().slice(0, 10))} - ${formatDate(end.toISOString().slice(0, 10))}`;
-    chart.innerHTML = `<div class="gantt"><div class="gantt-dates"><span></span><span class="gantt-date-track">${labels.map(label => `<span>${label}</span>`).join('')}</span></div>${tasks.map(task => {
-        const taskStart = new Date(`${(task.start || task.due)}T00:00:00`);
-        const taskEnd = new Date(`${task.due}T00:00:00`);
-        const offset = ((taskStart - start) / 86400000) / span * 100;
-        const width = Math.max(3, ((taskEnd - taskStart) / 86400000 + 1) / span * 100);
-        return `<div class="gantt-row"><span class="gantt-label" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</span><span class="gantt-track"><span class="gantt-bar ${task.completed ? 'completed' : ''}" style="left:${offset}%;width:${width}%" title="${task.start ? `From ${formatDate(task.start)} ` : ''}Due ${formatDate(task.due)}"></span></span></div>`;
-    }).join('')}</div>`;
-}
-
-function renderYearCalendar() {
-    const calendar = document.getElementById('yearCalendar');
-    const year = 2026;
-    const colors = ['#2563eb', '#db2777', '#16a34a', '#ea580c', '#7c3aed', '#0891b2'];
-    const projects = Object.values(data.projects);
-    document.getElementById('calendarLegend').innerHTML = projects.map((project, index) => `<span class="calendar-legend-item"><span class="project-color-dot" style="--project-color:${colors[index % colors.length]}"></span>${escapeHtml(project.name)}</span>`).join('');
-    const tasksByDate = {};
-    projects.forEach((project, projectIndex) => {
-        project.tasks.forEach(task => {
-            if (!task.due || !task.due.startsWith(`${year}-`)) return;
-            if (!tasksByDate[task.due]) tasksByDate[task.due] = [];
-            tasksByDate[task.due].push({ ...task, projectName: project.name, color: colors[projectIndex % colors.length] });
-        });
-    });
-    const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-    calendar.innerHTML = Array.from({ length: 12 }, (_, month) => {
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        let days = weekdays.map(day => `<span class="calendar-weekday">${day}</span>`).join('');
-        for (let blank = 0; blank < firstDay; blank += 1) days += '<span></span>';
-        for (let day = 1; day <= daysInMonth; day += 1) {
-            const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const dayTasks = tasksByDate[date] || [];
-            const today = new Date().toISOString().slice(0, 10) === date ? ' today' : '';
-            const title = dayTasks.map(task => `${task.projectName}: ${task.title}`).join('\n');
-            days += `<span class="calendar-day${dayTasks.length ? ' has-task' : ''}${today}" ${title ? `title="${escapeHtml(title)}"` : ''} style="--calendar-color:${dayTasks[0]?.color || 'transparent'}">${day}${dayTasks.length ? `<span class="calendar-dots">${dayTasks.slice(0, 3).map(task => `<span class="calendar-dot" style="--calendar-color:${task.color}"></span>`).join('')}</span>` : ''}</span>`;
-        }
-        return `<div class="month-card"><div class="month-title">${new Date(year, month, 1).toLocaleString('en-US', { month: 'long' })}</div><div class="month-days">${days}</div></div>`;
-    }).join('');
-}
-
-function renderStats() {
-    const tasks = getTasks();
-    const total = tasks.length;
-    const pending = tasks.filter(t => !t.completed).length;
-    const completed = tasks.filter(t => t.completed).length;
-    statTotal.textContent = total;
-    statPending.textContent = pending;
-    statCompleted.textContent = completed;
-}
-
-function renderProjectTitle() {
-    const p = getCurrentProject();
-    if (p) {
-        const hasWebhook = p.webhook && p.webhook.length > 0;
-        const icon = hasWebhook ? '🔗' : '🔌';
-        currentProjectTitle.innerHTML = `${icon} ${escapeHtml(p.name)} <small>${Object.keys(data.projects).length} projects</small>`;
-    } else {
-        currentProjectTitle.innerHTML = 'Select a project <small>or create one</small>';
-    }
-}
-
-function openProjectNameModal() {
-    const project = getCurrentProject();
-    if (!project) { showToast('Please select a project first', 'error'); return; }
-    projectNameInput.value = project.name;
-    projectNameModal.classList.add('open');
-    projectNameInput.focus();
-}
-
-function saveProjectName() {
-    const project = getCurrentProject();
-    const name = projectNameInput.value.trim();
-    if (!project) return;
-    if (!name) { showToast('Please enter a project name', 'error'); return; }
-    project.name = name;
-    saveData();
-    projectNameModal.classList.remove('open');
-    render();
-    showToast('Project name updated', 'success');
-}
-
-// ===== ACTIONS =====
-function addProject() {
-    const name = newProjectInput.value.trim();
-    if (!name) { showToast('Please enter a project name', 'error'); return; }
-    const id = generateId();
-    data.projects[id] = { id, name, webhook: '', tasks: [] };
-    data.currentProjectId = id;
-    newProjectInput.value = '';
-    saveData();
-    render();
-    showToast(`Project "${name}" created!`, 'success');
-}
-
-function addTask() {
-    const title = taskTitleInput.value.trim();
-    if (!title) { showToast('Please enter a task title', 'error'); return; }
-    const proj = getCurrentProject();
-    if (!proj) { showToast('Please select a project first', 'error'); return; }
-    const task = {
-        id: generateId(),
-        title,
-        start: taskStartInput.value || taskDueInput.value || '',
-        due: taskDueInput.value || '',
-        priority: taskPrioritySelect.value,
-        tag: taskTagSelect.value,
-        notes: taskNotesInput.value || '',
-        completed: false,
-        subtasks: []
-    };
-    proj.tasks.push(task);
-    taskTitleInput.value = '';
-    taskStartInput.value = '';
-    taskDueInput.value = '';
-    taskNotesInput.value = '';
-    addTaskForm.classList.add('is-hidden');
-    saveData();
-    render();
-    showToast(`Task "${task.title}" added!`, 'success');
-    // Notify if work/urgent
-    notifyTaskAdded(task);
-}
-
-function toggleTask(id) {
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === id);
-    if (task) {
-        const wasCompleted = task.completed;
-        task.completed = !task.completed;
-        task.progressPercent = task.completed ? 100 : 0;
-        task.progress = task.completed ? '🟢' : '';
-        task.completedAt = task.completed ? new Date().toISOString() : '';
-        logActivity(`${task.completed ? 'Completed' : 'Reopened'} task: ${task.title}`);
-        saveData();
-        render();
-        if (task.completed && !wasCompleted) {
-            notifyTaskCompleted(task);
-            showToast('✅ Task completed!', 'success');
-        } else {
-            showToast('🔄 Task reopened', 'info');
-        }
-    }
-}
-
-function toggleTaskForProject(projectId, taskId) {
-    const project = data.projects[projectId];
-    const task = project?.tasks.find(item => item.id === taskId);
-    if (!task) return;
-    task.completed = !task.completed;
-    task.progressPercent = task.completed ? 100 : 0;
-    task.progress = task.completed ? '🟢' : '';
-    task.completedAt = task.completed ? new Date().toISOString() : '';
-    logActivity(`${task.completed ? 'Completed' : 'Reopened'} task: ${task.title}`);
-    saveData();
-    render();
-}
-
-function deleteTask(id) {
-    const proj = getCurrentProject();
-    if (!proj) return;
-    const task = proj.tasks.find(t => t.id === id);
-    if (!task) return;
-    notifyTaskDeleted(task);
-    proj.tasks = proj.tasks.filter(t => t.id !== id);
-    saveData();
-    render();
-    showToast(`Task deleted`, 'info');
-}
-
-function addSubtask(taskId, text) {
-    text = text.trim();
-    if (!text) { showToast('Please enter a subtask', 'error'); return; }
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return;
-    if (!task.subtasks) task.subtasks = [];
-    const subtask = { id: generateId(), text, done: false };
-    task.subtasks.push(subtask);
-    saveData();
-    render();
-    showToast('Subtask added!', 'success');
-    notifySubtaskAdded(task, subtask);
-}
-
-function toggleSubtask(taskId, stid) {
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return;
-    const st = task.subtasks.find(s => s.id === stid);
-    if (st) {
-        const wasDone = st.done;
-        st.done = !st.done;
-        st.doneAt = st.done ? new Date().toISOString() : '';
-        logActivity(`${st.done ? 'Completed' : 'Reopened'} subtask: ${st.text}`);
-        saveData();
-        render();
-        if (st.done && !wasDone) {
-            notifySubtaskCompleted(task, st);
-            showToast('✅ Subtask completed!', 'success');
-        } else {
-            showToast('🔄 Subtask reopened', 'info');
-        }
-    }
-}
-
-function toggleSubtaskForProject(projectId, taskId, subtaskId) {
-    const task = data.projects[projectId]?.tasks.find(item => item.id === taskId);
-    const subtask = task?.subtasks?.find(item => item.id === subtaskId);
-    if (!subtask) return;
-    subtask.done = !subtask.done;
-    subtask.doneAt = subtask.done ? new Date().toISOString() : '';
-    logActivity(`${subtask.done ? 'Completed' : 'Reopened'} subtask: ${subtask.text}`);
-    saveData();
-    render();
-}
-
-function sendWeeklyWorklist() {
-    const lines = ['📋 Weekly Worklist'];
-    let count = 0;
-    Object.values(data.projects).forEach(project => {
-        const tasks = project.tasks.filter(task => !task.completed);
-        if (!tasks.length) return;
-        lines.push(`\n${project.name}`);
-        tasks.forEach(task => {
-            lines.push(`- ${task.title} [${task.priority.toUpperCase()}]${task.due ? ` - ${formatDate(task.due)}` : ''}`);
-            (task.subtasks || []).filter(subtask => !subtask.done).forEach(subtask => lines.push(`  - ${subtask.text}`));
-            count += 1;
-        });
-    });
-    if (!count) { showToast('No pending work to send', 'info'); return; }
-    const webhookProject = getCurrentProject();
-    if (!webhookProject?.webhook) { showToast('Set a webhook for the selected project first', 'warning'); return; }
-    sendToWebhook(webhookProject.id, lines.join('\n'));
-    showToast('Weekly worklist sent', 'success');
-}
-
-function sendWorklist(mode) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const end = new Date(today);
-    end.setDate(today.getDate() + 1);
-    const weekStart = new Date(today);
-    weekStart.setDate(today.getDate() - today.getDay());
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekStart.getDate() + 7);
-    const lines = [`${worklistTitle.textContent.trim()}`];
-    let count = 0;
-    Object.values(data.projects).forEach(project => project.tasks.forEach(task => {
-        const due = task.due ? new Date(`${task.due}T00:00:00`) : null;
-        const doneToday = mode === 'done' && (task.completedAt?.slice(0, 10) === today.toISOString().slice(0, 10) || (task.subtasks || []).some(subtask => subtask.done && subtask.doneAt?.slice(0, 10) === today.toISOString().slice(0, 10)));
-        const include = mode === 'done' ? doneToday : mode === 'overdue' ? !task.completed && due && due < today : mode === 'today' ? !task.completed && due && due.getTime() === today.getTime() : !task.completed && due && due >= weekStart && due < weekEnd;
-        if (!include) return;
-        lines.push(`\n${project.name}\n- ${task.title} [${task.priority.toUpperCase()}]${task.due ? ` - ${formatDate(task.due)}` : ''}`);
-        (task.subtasks || []).filter(subtask => mode === 'done' ? subtask.done && subtask.doneAt?.slice(0, 10) === today.toISOString().slice(0, 10) : !subtask.done).forEach(subtask => lines.push(`  - ${subtask.text}`));
-        count += 1;
-    }));
-    if (!count) { showToast('No matching work to send', 'info'); return; }
-    if (!data.worklistWebhook) { showToast('Set the worklist webhook first', 'warning'); return; }
-    sendToWebhook('worklist', lines.join('\n'));
-    showToast('Worklist sent', 'success');
-}
-
-function openWorklistWebhook() {
-    editingWebhookProjectId = null;
-    webhookProjectName.textContent = 'Weekly worklists';
-    webhookInput.value = data.worklistWebhook || '';
-    webhookModal.classList.add('open');
-}
-
-function deleteSubtask(taskId, stid) {
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return;
-    task.subtasks = task.subtasks.filter(s => s.id !== stid);
-    saveData();
-    render();
-    showToast('Subtask deleted', 'info');
-}
-
-function openNotesModal(taskId) {
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return;
-    editingTaskId = taskId;
-    modalTaskTitle.value = task.title;
-    modalTaskStart.value = task.start || task.due || '';
-    modalTaskDue.value = task.due || '';
-    modalTaskPriority.value = task.priority || 'medium';
-    modalTaskStatus.value = task.completed ? 'completed' : 'pending';
-    modalNotesText.value = task.notes || '';
-    modalOverlay.classList.add('open');
-}
-
-function saveNotes() {
-    if (!editingTaskId) return;
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === editingTaskId);
-    if (!task) return;
-    const title = modalTaskTitle.value.trim();
-    if (!title) { showToast('Please enter a task title', 'error'); return; }
-    const wasCompleted = task.completed;
-    task.title = title;
-    task.start = modalTaskStart.value || task.due || '';
-    task.due = modalTaskDue.value || '';
-    task.priority = modalTaskPriority.value;
-    task.completed = modalTaskStatus.value === 'completed';
-    task.progressPercent = task.completed ? 100 : 0;
-    task.completedAt = task.completed ? (task.completedAt || new Date().toISOString()) : '';
-    if (wasCompleted !== task.completed) logActivity(`${task.completed ? 'Completed' : 'Reopened'} task: ${task.title}`);
-    task.notes = modalNotesText.value;
-    saveData();
-    modalOverlay.classList.remove('open');
-    render();
-    showToast('Notes saved!', 'success');
-}
-
-// ===== WEBHOOK MANAGEMENT =====
-function openWebhookModal() {
-    const proj = getCurrentProject();
-    if (!proj) { showToast('Please select a project first', 'error'); return; }
-    editingWebhookProjectId = proj.id;
-    webhookProjectName.textContent = proj.name;
-    webhookInput.value = proj.webhook || '';
-    webhookModal.classList.add('open');
-}
-
-function saveWebhook() {
-    if (!editingWebhookProjectId) {
-        data.worklistWebhook = webhookInput.value.trim();
-        saveData();
-        webhookModal.classList.remove('open');
-        showToast(data.worklistWebhook ? 'Worklist webhook saved' : 'Worklist webhook removed', 'success');
-        return;
-    }
-    const proj = data.projects[editingWebhookProjectId];
-    if (!proj) return;
-    proj.webhook = webhookInput.value.trim();
-    saveData();
-    webhookModal.classList.remove('open');
-    render();
-    if (proj.webhook) {
-        showToast(`✅ Webhook configured for "${proj.name}"!`, 'success');
-    } else {
-        showToast('Webhook removed', 'info');
-    }
-}
-
-// ===== SEND REPORTS =====
-function sendDailyReport() {
-    let message = '📋 *Daily Task Report - ' + new Date().toLocaleDateString() + '*\n\n';
-    let hasTasks = false;
-    
-    for (const pid in data.projects) {
-        const p = data.projects[pid];
-        // Only send work/urgent tasks
-        const workTasks = p.tasks.filter(t => !t.completed && (t.tag === 'work' || t.tag === 'urgent'));
-        if (workTasks.length > 0 && p.webhook) {
-            hasTasks = true;
-            message += `*📁 ${p.name}* (${workTasks.length} pending work tasks)\n`;
-            for (const task of workTasks) {
-                const priority = task.priority.toUpperCase();
-                const due = task.due ? ` (Due: ${formatDate(task.due)})` : '';
-                message += `  • ${task.title} [${priority}]${due}\n`;
-                if (task.subtasks && task.subtasks.length > 0) {
-                    const pendingSub = task.subtasks.filter(s => !s.done);
-                    if (pendingSub.length > 0) {
-                        message += `    Subtasks: ${pendingSub.map(s => '☐ ' + s.text).join(', ')}\n`;
-                    }
-                }
-            }
-            message += '\n';
-            // Send to this project's webhook
-            sendToWebhook(pid, message);
-            message = '📋 *Daily Task Report - ' + new Date().toLocaleDateString() + '*\n\n';
-        }
-    }
-    
-    if (!hasTasks) {
-        // Send a general "no tasks" message only if there's at least one webhook configured
-        let hasAnyWebhook = false;
-        for (const pid in data.projects) {
-            if (data.projects[pid].webhook) { hasAnyWebhook = true; break; }
-        }
-        if (hasAnyWebhook) {
-            showToast('📭 No pending work tasks today!', 'info');
-        } else {
-            showToast('⚠️ No webhooks configured. Set up project webhooks first.', 'warning');
-        }
-    }
-}
-
-function sendSingleTask(taskId) {
-    const tasks = getTasks();
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) { showToast('Task not found', 'error'); return; }
-    const proj = getCurrentProject();
-    if (!proj) { showToast('No project found', 'error'); return; }
-    if (!proj.webhook) { showToast('⚠️ No webhook configured for this project', 'warning'); return; }
-    if (!shouldNotify(task)) { showToast('🔇 Personal tasks are not sent to webhook', 'info'); return; }
-    
-    const message = `📌 *Task Update*\n` +
-        `Project: ${proj.name}\n` +
-        `Task: ${task.title}\n` +
-        `Priority: ${task.priority.toUpperCase()}\n` +
-        `Status: ${task.completed ? '✅ Completed' : '⏳ Pending'}\n` +
-        (task.due ? `Due: ${formatDate(task.due)}\n` : '') +
-        (task.notes ? `Notes: ${task.notes}` : '');
-    sendToWebhook(proj.id, message);
-}
-
-// ===== AUTOMATION SCHEDULER =====
-function checkForMorningReport() {
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    if ((hours === 9 || hours === 17) && minutes === 0) {
-        const reportMode = hours === 9 ? 'today' : 'done';
-        const reportKey = `lastWorklistReport-${reportMode}`;
-        const lastSent = localStorage.getItem('lastDailyReportSent');
-        const today = now.toDateString();
-        if (lastSent !== `${today}-${reportMode}`) {
-            sendWorklist(reportMode);
-            localStorage.setItem(reportKey, today);
-            localStorage.setItem('lastDailyReportSent', `${today}-${reportMode}`);
-        }
-    }
-}
-
-// ===== INIT =====
-async function init() {
-    loadData();
-    const projects = Object.values(data.projects);
-    const shouldLoadTracker = projects.length === 0 || projects.every(project => ['Work Projects', 'Personal Projects'].includes(project.name));
-    if (shouldLoadTracker) await loadPreviousWork(true);
-    render();
-
-    // Start automation checker (every 30 seconds)
-    setInterval(checkForMorningReport, 30000);
-    setTimeout(checkForMorningReport, 5000);
-
-    // Event listeners
-    addProjectBtn.addEventListener('click', addProject);
-    newProjectInput.addEventListener('keypress', e => { if (e.key === 'Enter') addProject(); });
-
-    addTaskBtn.addEventListener('click', addTask);
-    taskTitleInput.addEventListener('keypress', e => { if (e.key === 'Enter') addTask(); });
-    addTaskToggle.addEventListener('click', () => {
-        addTaskForm.classList.toggle('is-hidden');
-        if (!addTaskForm.classList.contains('is-hidden')) taskTitleInput.focus();
-    });
-
-    deleteProjectBtn.addEventListener('click', function() {
-        const proj = getCurrentProject();
-        if (!proj) { showToast('No project selected', 'error'); return; }
-        if (!confirm('Delete this project and all its tasks?')) return;
-        delete data.projects[proj.id];
-        const keys = Object.keys(data.projects);
-        data.currentProjectId = keys.length > 0 ? keys[0] : null;
-        saveData();
-        render();
-        showToast('Project deleted', 'info');
-    });
-
-    themeToggle.addEventListener('click', function() {
-        const current = document.documentElement.getAttribute('data-theme');
-        const next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('projectDashboardTheme', next);
-        this.innerHTML = next === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-    });
-
-    modalSaveBtn.addEventListener('click', saveNotes);
-    modalCancelBtn.addEventListener('click', () => modalOverlay.classList.remove('open'));
-
-    projectWebhookBtn.addEventListener('click', openWebhookModal);
-    worklistWebhookBtn.addEventListener('click', openWorklistWebhook);
-
-    webhookSaveBtn.addEventListener('click', saveWebhook);
-    webhookCancelBtn.addEventListener('click', () => webhookModal.classList.remove('open'));
-    sendWorklistBtn.addEventListener('click', () => sendWorklist(currentWorklistMode));
-
-    searchInput.addEventListener('input', render);
-    filterPriority.addEventListener('change', render);
-    filterStatus.addEventListener('change', render);
-    filterTag.addEventListener('change', render);
-    sortTasks.addEventListener('change', render);
-    editProjectBtn.addEventListener('click', openProjectNameModal);
-    projectNameSaveBtn.addEventListener('click', saveProjectName);
-    projectNameCancelBtn.addEventListener('click', () => projectNameModal.classList.remove('open'));
-    projectNameInput.addEventListener('keypress', e => { if (e.key === 'Enter') saveProjectName(); });
-    myCalendarBtn.addEventListener('click', () => calendarModal.classList.add('open'));
-    calendarCloseBtn.addEventListener('click', () => calendarModal.classList.remove('open'));
-    activityBtn.addEventListener('click', () => activityModal.classList.add('open'));
-    activityCloseBtn.addEventListener('click', () => activityModal.classList.remove('open'));
-    weeklyTasksBtn.addEventListener('click', () => openWorklist('week'));
-    overdueTasksBtn.addEventListener('click', () => openWorklist('overdue'));
-    todayTasksBtn.addEventListener('click', () => openWorklist('today'));
-    doneTodayBtn.addEventListener('click', () => openWorklist('done'));
-    worklistCloseBtn.addEventListener('click', () => worklistModal.classList.remove('open'));
-
-    // Close modals on overlay click
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-        overlay.addEventListener('click', function(e) {
-            if (e.target === this) this.classList.remove('open');
-        });
-    });
-
-    console.log('🚀 Smart Dashboard ready!');
-    console.log('📊 Projects:', Object.keys(data.projects).length);
-    console.log('🔔 Work tasks will be sent to webhooks');
-    console.log('🔇 Personal tasks stay private');
-    console.log('⏰ Daily report scheduled for 9:00 AM');
-}
-
-// Run when page loads
-document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
