@@ -468,7 +468,7 @@ this.setState({aiConfigured:result.configured===true,aiConfigChecked:true});
 }).catch(error=>this.setState({aiConfigured:false,aiConfigChecked:true,aiError:error.message||'Unable to check DeepSeek configuration.'}));
 }
 checkGoogleChatConfig(){
-fetch('/api/google-chat/send').then(async response=>{
+fetch('/api/google-chat-send').then(async response=>{
 const result=await response.json();
 if(!response.ok)throw new Error(result.error||'Unable to check Google Chat configuration.');
 this.setState({chatConfigured:result.configured===true,chatConfigChecked:true,chatError:''});
@@ -486,7 +486,7 @@ const message=this.state.chatPending;
 if(!this.state.chatConfigured||this.state.chatSending||!message)return;
 this.setState({chatSending:true,chatError:''});
 try{
-const response=await fetch('/api/google-chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+const response=await fetch('/api/google-chat-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
 const result=await response.json();
 if(!response.ok||result.sent!==true)throw new Error(result.error||'Google Chat did not confirm the message.');
 this.setState({chatPending:'',chatSending:false,chatError:'',aiMessages:[...this.state.aiMessages,{role:'system',content:'Sent to Google Chat.',label:'Google Chat',bg:'#f0faf5'}]});
